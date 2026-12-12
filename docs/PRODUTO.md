@@ -16,14 +16,20 @@ exemplo.
 ## Partes
 
 1. **Operador oficial**: o executor que roda as estrategias do usuario, instalado junto com o programa.
-2. **Criador de estrategias**: chat de IA. A IA nao decide a estrategia; ela traduz a ideia do usuario em
-   algoritmo (gatilho de entrada, gatilho de saida, gestao de risco, drawdown, gestao financeira).
-   Botao "enviar estrategia" fecha a conversa, salva no computador do usuario e cria o robo.
+2. **Criador de estrategias**: duas portas, detalhadas em CRIADOR.md. A IA nao decide a estrategia; ela
+   traduz a ideia do usuario em algoritmo (gatilho de entrada, gatilho de saida, gestao de risco,
+   drawdown, gestao financeira) e devolve sempre o JSON do schema, nunca codigo.
 3. **Escritorio**: painel em HTML, visao isometrica em pixel art no estilo Habbo Hotel, estatico.
    Ate 10 robos por escritorio, uma tela de saldo por robo e uma tela de saldo total, mostrando quais
    estao lucrativos.
 4. **Painel de contas**: topo com conta demo e conta real, cada uma com seta para escolher entre varias
    contas da mesma categoria (o usuario pode ter varias demos e varias reais, de corretoras diferentes).
+
+## Usabilidade (filtro principal)
+
+- A IA conduz a criacao com perguntas simples, pensadas para publico de todas as idades.
+- No fim, resumo da estrategia em portugues claro, antes de virar robo.
+- Erro de validacao volta em portugues claro, dizendo qual campo esta errado.
 
 ## Fluxo do robo
 

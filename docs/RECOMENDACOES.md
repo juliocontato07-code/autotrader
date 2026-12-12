@@ -90,6 +90,9 @@ de IA local baixa na primeira execucao, para o instalador nao ficar com gigabyte
   afiliado nesse formato.
 - **Responsabilidade**: quem opera e o cliente, na conta dele, com a estrategia dele. O fluxo que comeca na
   demo e o aviso de Algo Trading sao parte disso.
+- **Logos das outras IAs** na tela de importacao: usar a marca para dizer onde colar o prompt e uso
+  nominativo, mas cada empresa tem regra propria de uso da marca. Conferir as diretrizes de marca de
+  ChatGPT, Claude e Gemini antes de publicar, ou trocar as logos pelo nome escrito.
 
 ## Fontes
 
