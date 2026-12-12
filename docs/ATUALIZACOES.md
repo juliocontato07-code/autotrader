@@ -3,20 +3,30 @@
 Regra que manda em tudo nesta pagina: **atualizacao nenhuma muda o robo de ninguem.** O cliente criou, o
 robo fica como ele criou. Se ele quiser uma versao 2 do proprio robo, ele faz. Nos nao tocamos.
 
-## Autorizacao do usuario
+## Autorizacao do usuario: dois passos, como no celular
 
-Nada se instala sozinho. O app tem caixa de notificacoes e mostra "nova versao disponivel, deseja
-atualizar?", com o resumo do que mudou. Se o cliente disser nao, segue na versao atual, sem insistir e sem
-degradar nada. Se disser sim, o app explica antes de comecar: para instalar, as entradas novas ficam
-pausadas; as operacoes abertas continuam.
+Nada se instala sozinho, e as duas decisoes sao separadas.
 
-## O que acontece durante a atualizacao
+**Passo 1, baixar.** Caixa de notificacoes: "nova versao disponivel, deseja atualizar?", com o resumo do que
+mudou. Disse sim, o app so **baixa**. Durante o download **nada e pausado**: os robos seguem abrindo e
+fechando operacao normalmente, porque baixar arquivo nao mexe em nada do que esta rodando.
+
+**Passo 2, instalar.** Download terminado e hash conferido, chega a segunda notificacao: "deseja instalar a
+nova versao?". Junto dela o aviso: durante a instalacao nenhuma operacao nova sera aberta, e as operacoes
+abertas continuarao. O cliente escolhe a hora. Pode instalar depois, no fim do dia ou no fim de semana; a
+atualizacao fica baixada esperando e o app nao insiste.
+
+Disse nao em qualquer um dos dois passos, segue na versao atual, sem insistir e sem degradar nada.
+
+## O que acontece durante a instalacao (e so durante ela)
 
 - **Nenhuma operacao nova e aberta.** O app marca pausa e os executores param de abrir.
 - **As operacoes abertas continuam, sem nada mudar.** Elas nao dependem do nosso app, porque o stop e o
   alvo foram enviados junto com a ordem e ficam no servidor da corretora. Mesmo app fechado, MT5 fechado ou
   computador desligado, stop e alvo valem.
-- Terminada a instalacao, a pausa sai e as entradas voltam.
+- Terminada a instalacao, a pausa sai, as entradas voltam e **nada mudou nos robos**.
+
+A janela sem entradas e so a da instalacao, que e de segundos a poucos minutos, nao a do download.
 
 Por isso **stop loss e stop gain sao obrigatorios em toda operacao de todo robo**. A regra e do usuario: ele
 define a distancia e o criterio. A obrigatoriedade e nossa, e e ela que torna a atualizacao segura.
@@ -49,9 +59,13 @@ migracao nem reescrita do arquivo do cliente.
 1. Ao abrir, le um arquivo de versao (JSON) numa URL fixa: versao, link do instalador, tamanho, hash e o
    texto do que mudou.
 2. Versao maior, avisa na caixa de notificacoes. O usuario decide.
-3. Autorizado: marca a pausa de entradas, baixa, confere o hash, roda o instalador em silencio (Inno Setup
-   aceita `/SILENT`), reabre e solta a pausa.
-4. Sem internet, a checagem falha calada e o app abre normal.
+3. Autorizado o download: baixa e confere o hash, sem pausar nada. Arquivo guardado, pronto para instalar
+   quando o cliente quiser.
+4. Autorizada a instalacao: marca a pausa de entradas, roda o instalador em silencio (Inno Setup aceita
+   `/SILENT`), reabre e solta a pausa.
+5. Hash diferente, download pela metade ou instalacao que falhou: joga o arquivo fora, solta a pausa e
+   continua na versao atual. Nunca fica meio instalado.
+6. Sem internet, a checagem falha calada e o app abre normal.
 
 ## Onde ficam os arquivos (custo zero)
 
