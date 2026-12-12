@@ -407,16 +407,28 @@ void TentarEntrar(void)
       if(dist_sl <= 0.0 || dist_tp <= 0.0)
          return;
 
-      double lote = gestao.CalcularLote(dist_sl);
+      double sl = (lado > 0) ? preco - dist_sl : preco + dist_sl;
+      double tp = (lado > 0) ? preco + dist_tp : preco - dist_tp;
+      AjustarStops(lado, preco, sl, tp);
+
+      // A corretora pode exigir stop mais longe do que o da estrategia. Quando ela afasta o
+      // stop, o lote tem que diminuir junto: senao o cliente arrisca mais dinheiro do que
+      // definiu, sem ter pedido. Por isso o lote sai da distancia que vai REALMENTE para o
+      // servidor, nao da que a estrategia pediu.
+      double dist_real = MathAbs(preco - sl);
+      if(dist_real <= 0.0)
+         return;
+      if(dist_real > dist_sl * 1.0001)
+         RegistrarSeVerboso("a corretora exige stop mais longe: " + DoubleToString(dist_sl, _Digits)
+                            + " virou " + DoubleToString(dist_real, _Digits)
+                            + "; o lote foi reduzido para manter o risco");
+
+      double lote = gestao.CalcularLote(dist_real);
       if(lote <= 0.0)
         {
          RegistrarSeVerboso("nao entrei: nem o lote minimo cabe no risco definido");
          return;
         }
-
-      double sl = (lado > 0) ? preco - dist_sl : preco + dist_sl;
-      double tp = (lado > 0) ? preco + dist_tp : preco - dist_tp;
-      AjustarStops(lado, preco, sl, tp);
 
       string comentario = StringSubstr("AT " + g_robo_id, 0, 31);
       bool ok = trade.Abrir(lado, lote, sl, tp, comentario);
