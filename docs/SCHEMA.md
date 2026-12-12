@@ -32,9 +32,15 @@ Isto e aplicado pelo executor, nao pela estrategia, e vale para todo robo.
 - Respeita lote minimo, maximo e passo do ativo.
 
 **Protecao por operacao**
-- Stop e alvo obrigatorios, em pontos, em multiplo de ATR ou em porcentagem do preco.
+- **Stop loss e stop gain obrigatorios em toda operacao de todo robo.** A distancia e o criterio sao do
+  usuario (em pontos, em multiplo de ATR ou em porcentagem do preco); a obrigatoriedade e do executor.
+  Nao existe estrategia sem stop e sem alvo, nem campo para desligar isso.
+- Os dois vao junto com a ordem, para ficarem no servidor da corretora. Assim valem com o app fechado, o
+  MT5 fechado ou o computador desligado, e e isso que permite atualizar o app sem mexer em posicao aberta.
 - Respeita a distancia minima de stop do ativo.
-- Breakeven e trailing opcionais. Trailing nunca afrouxa o stop.
+- Breakeven e trailing opcionais, definidos pelo usuario. Trailing nunca afrouxa o stop. Atencao: trailing
+  e stop movido pelo executor, nao existe no servidor; com o executor parado o stop para de andar e fica
+  valendo o ultimo nivel enviado.
 
 **Limites do robo**
 - Drawdown maximo em porcentagem do valor alocado: desliga o robo.
