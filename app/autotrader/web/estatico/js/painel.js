@@ -620,6 +620,13 @@
     if (!modalAberto()) recarregar();
   }, 3000);
 
+  // Animacao do escritorio. Fica parada enquanto um modal esta aberto ou a aba esta em
+  // segundo plano: repintar o canvas atras de uma janela de decisao so gasta bateria.
+  setInterval(function () {
+    if (document.hidden || modalAberto()) return;
+    Escritorio.animar();
+  }, 320);
+
   function modalAberto() {
     return !document.getElementById("modal").classList.contains("escondido");
   }

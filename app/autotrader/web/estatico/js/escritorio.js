@@ -1,238 +1,319 @@
-// O escritorio: visao isometrica estatica, pixel art, estilo Habbo.
-// Dez baias. Cada robo criado ocupa uma. No monitor de cada mesa aparece o saldo daquele robo;
-// na tela da parede, o total de todos.
+// O escritorio: uma sala isometrica flutuando no escuro, com as paredes cortadas, do jeito
+// que o Habbo mostra um quarto. Nove baias por andar, 3x3. Quando as nove enchem, nasce o
+// andar de cima.
+//
+// Regra de cor, tirada da referencia e medida nela: quase todo o quadro e preto ou quase, os
+// tons medios sao poucos e o neon ocupa menos de 2% dos pixels. E isso que faz o neon brilhar.
+// Clarear o fundo mata o efeito.
 (function () {
   "use strict";
 
-  // Resolucao interna alta e sprite desenhado em 2x: assim o texto fica pequeno perto dos moveis,
-  // em vez de cobrir a mesa inteira. O CSS estica sem suavizar.
   const LARG = 960, ALT = 540;
-  const ESC = 2;                  // cada pixel de sprite vira 2x2
-  const TW = 64, TH = 32;         // tile isometrico 2:1
-  const COLS = 13, ROWS = 11;
-  const OX = 456, OY = 86;       // canto de cima do piso
-  const PAREDE = 76;
+  const TW = 150, TH = 75;                 // tile isometrico 2:1
+  const COLS = 3, ROWS = 3;
+  const OX = 470, OY = 214;                // vertice de cima do piso
+  const ALT_PAREDE = 196;
+  const ESP_LAJE = 18;                     // espessura da laje, que da peso a sala
+  const ESC = 1.3;                         // escala do sprite do robo
 
-  // dez baias: quatro colunas por tres fileiras, menos duas
+  // Cantos do piso inteiro. O erro facil aqui e usar a altura do tile onde vai a largura:
+  // os dois lados andam TW/2 na horizontal e TH/2 na vertical, cada um para o seu lado.
+  const N = { x: OX, y: OY };
+  const E = { x: OX + COLS * TW / 2, y: OY + COLS * TH / 2 };
+  const O = { x: OX - ROWS * TW / 2, y: OY + ROWS * TH / 2 };
+  const S = { x: E.x - ROWS * TW / 2, y: E.y + ROWS * TH / 2 };
+
+  const PRETO = "#06070c";
+  const PISO_A = "#1b2337", PISO_B = "#192032", PISO_RISCO = "#26304a";
+  // A parede e um degrade: clara em cima, onde pega a fita de neon, escura ao chegar no
+  // piso. Com cor chapada ela sumia no fundo preto e a sala parecia nao ter paredes.
+  const PAREDE_E = ["#2b3552", "#10162a"], PAREDE_D = ["#222a46", "#0b101f"];
+  const NEON_CIANO = "#39e0f5", NEON_ROXO = "#9b6bff", NEON_ROSA = "#ff5fa8";
+
+  const CORES_ROBO = ["#5bc8ff", "#4ad97a", "#ffd166", "#b07cff", "#ff8ac4",
+                      "#ff9a52", "#3fe0cf", "#c9d64f", "#ff6f6b"];
+
   const BAIAS = [];
-  [0, 5, 10].forEach(function (gy) {
-    [0, 4, 8, 12].forEach(function (gx) {
-      if (BAIAS.length < 10) BAIAS.push({ gx: gx, gy: gy });
-    });
-  });
+  for (let gy = 0; gy < ROWS; gy++) for (let gx = 0; gx < COLS; gx++) BAIAS.push({ gx: gx, gy: gy });
+  // Para onde cada baia olha quando o robo esta parado: sentado de frente para a mesa.
+  // Fixo por baia, para o escritorio nao mudar de cara a cada atualizacao de tela.
+  const DIR_BAIA = [7, 0, 1, 6, 0, 2, 6, 0, 1];
 
-  const CORES_ROBO = ["#5bc8ff", "#4ad97a", "#ffd166", "#8b7cff", "#ff8ac4",
-                      "#ff9a52", "#59e3d4", "#c9d64f", "#ff6f91", "#9aa7ff"];
+  const estrelas = [];
+  (function semear() {                     // posicao fixa: estrela nao pode piscar de lugar
+    let s = 20261212;
+    for (let i = 0; i < 90; i++) {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      const x = s % LARG;
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      const y = s % ALT;
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      estrelas.push({ x: x, y: y, t: 1 + (s % 3) * 0.5, a: 0.18 + (s % 40) / 100 });
+    }
+  })();
 
   function iso(gx, gy) {
     return { x: OX + (gx - gy) * (TW / 2), y: OY + (gx + gy) * (TH / 2) };
   }
 
-  function tile(ctx, cx, cy, cor, borda) {
-    for (let l = 0; l < TH; l += 2) {
-      const meio = l < TH / 2 ? l : TH - 1 - l;
-      const largura = (meio + 1) * 8;
-      const x = Math.round(cx - largura / 2);
-      ctx.fillStyle = cor;
-      ctx.fillRect(x, cy + l, largura, 2);
-      ctx.fillStyle = borda;
-      ctx.fillRect(x, cy + l, 2, 2);
-      ctx.fillRect(x + largura - 2, cy + l, 2, 2);
-    }
+  function losango(ctx, cx, cy, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + w / 2, cy + h / 2);
+    ctx.lineTo(cx, cy + h);
+    ctx.lineTo(cx - w / 2, cy + h / 2);
+    ctx.closePath();
+  }
+
+  function brilho(ctx, cor, forca, desenha) {
+    ctx.save();
+    ctx.shadowColor = cor;
+    ctx.shadowBlur = forca;
+    desenha();
+    ctx.restore();
+  }
+
+  function fundo(ctx) {
+    ctx.fillStyle = PRETO;
+    ctx.fillRect(0, 0, LARG, ALT);
+    estrelas.forEach(function (e) {
+      ctx.fillStyle = "rgba(190,205,255," + e.a + ")";
+      ctx.fillRect(e.x, e.y, e.t, e.t);
+    });
+    // halo frio atras da sala, para a silhueta destacar do preto
+    const g = ctx.createRadialGradient(OX, OY + 70, 40, OX, OY + 70, 460);
+    g.addColorStop(0, "rgba(44,74,120,0.30)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, LARG, ALT);
+  }
+
+  function laje(ctx) {
+    ctx.beginPath();                               // espessura do lado esquerdo
+    ctx.moveTo(O.x, O.y); ctx.lineTo(S.x, S.y);
+    ctx.lineTo(S.x, S.y + ESP_LAJE); ctx.lineTo(O.x, O.y + ESP_LAJE);
+    ctx.closePath();
+    ctx.fillStyle = "#0b101a"; ctx.fill();
+    ctx.beginPath();                               // espessura do lado direito
+    ctx.moveTo(S.x, S.y); ctx.lineTo(E.x, E.y);
+    ctx.lineTo(E.x, E.y + ESP_LAJE); ctx.lineTo(S.x, S.y + ESP_LAJE);
+    ctx.closePath();
+    ctx.fillStyle = "#070a12"; ctx.fill();
+    brilho(ctx, NEON_ROXO, 12, function () {       // fita de neon na quina de baixo
+      ctx.strokeStyle = NEON_ROXO; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(O.x, O.y + ESP_LAJE); ctx.lineTo(S.x, S.y + ESP_LAJE);
+      ctx.lineTo(E.x, E.y + ESP_LAJE);
+      ctx.stroke();
+    });
   }
 
   function piso(ctx) {
-    for (let gy = ROWS - 1; gy >= 0; gy--) {
+    for (let gy = 0; gy < ROWS; gy++) {
       for (let gx = 0; gx < COLS; gx++) {
         const p = iso(gx, gy);
-        const claro = (gx + gy) % 2 === 0;
-        tile(ctx, p.x, p.y, claro ? "#42536e" : "#394963", claro ? "#33415a" : "#2d3a50");
+        losango(ctx, p.x, p.y, TW, TH);
+        ctx.fillStyle = (gx + gy) % 2 === 0 ? PISO_A : PISO_B;
+        ctx.fill();
+        ctx.save(); ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = PISO_RISCO; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
       }
     }
   }
 
-  // duas paredes, cada uma uma faixa inclinada de 1px por coluna: nada de serrilhado
   function paredes(ctx) {
-    const larguraDir = COLS * (TW / 2);
-    const larguraEsq = ROWS * (TW / 2);
-    for (let i = 0; i < larguraDir; i += 2) {
-      const x = OX + i;
-      const base = OY + 2 * Math.floor(i / 4) + TH / 2;
-      ctx.fillStyle = (i % 64 === 62) ? "#1b2433" : "#2b3851";
-      ctx.fillRect(x, base - PAREDE, 2, PAREDE);
-      ctx.fillStyle = "#35476a";
-      ctx.fillRect(x, base - PAREDE, 2, 4);
-      ctx.fillStyle = "#1d2636";
-      ctx.fillRect(x, base - 8, 2, 8);
-    }
-    for (let i = 0; i < larguraEsq; i += 2) {
-      const x = OX - i - 2;
-      const base = OY + 2 * Math.floor(i / 4) + TH / 2;
-      ctx.fillStyle = "#223049";
-      ctx.fillRect(x, base - PAREDE, 2, PAREDE);
-      ctx.fillStyle = "#2c3c5c";
-      ctx.fillRect(x, base - PAREDE, 2, 4);
-      ctx.fillStyle = "#18202e";
-      ctx.fillRect(x, base - 8, 2, 8);
-    }
+    [[O, PAREDE_E], [E, PAREDE_D]].forEach(function (par) {
+      const C = par[0], tom = par[1];
+      ctx.beginPath();
+      ctx.moveTo(N.x, N.y - ALT_PAREDE); ctx.lineTo(N.x, N.y);
+      ctx.lineTo(C.x, C.y); ctx.lineTo(C.x, C.y - ALT_PAREDE);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, N.y - ALT_PAREDE, 0, C.y);
+      g.addColorStop(0, tom[0]); g.addColorStop(1, tom[1]);
+      ctx.fillStyle = g; ctx.fill();
+    });
+
+    ctx.save();                                     // juntas dos painels da parede
+    ctx.lineWidth = 1;
+    [[O, "#46527a"], [E, "#36406a"]].forEach(function (par) {
+      const C = par[0];
+      for (let i = 1; i < 6; i++) {                 // verticais, uma por painel
+        const t = i / 6;
+        const x = N.x + (C.x - N.x) * t, y = N.y + (C.y - N.y) * t;
+        const g = ctx.createLinearGradient(0, y - ALT_PAREDE, 0, y);
+        g.addColorStop(0, par[1]); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = g;
+        ctx.beginPath(); ctx.moveTo(x, y - ALT_PAREDE); ctx.lineTo(x, y); ctx.stroke();
+      }
+      ctx.strokeStyle = par[1];                     // uma horizontal na altura do peito
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(N.x, N.y - ALT_PAREDE + 54); ctx.lineTo(C.x, C.y - ALT_PAREDE + 54);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+    ctx.restore();
+
+    brilho(ctx, NEON_CIANO, 14, function () {       // fita no alto das duas paredes
+      ctx.strokeStyle = NEON_CIANO; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(O.x, O.y - ALT_PAREDE); ctx.lineTo(N.x, N.y - ALT_PAREDE);
+      ctx.lineTo(E.x, E.y - ALT_PAREDE);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = "#232c44"; ctx.lineWidth = 2;  // rodape, sem brilho
+    ctx.beginPath();
+    ctx.moveTo(O.x, O.y); ctx.lineTo(N.x, N.y); ctx.lineTo(E.x, E.y);
+    ctx.stroke();
   }
 
-  function texto(ctx, s, x, y, cor, tamanho) {
-    ctx.font = (tamanho || 6) + "px ui-monospace, Consolas, monospace";
+  function texto(ctx, s, x, y, cor, tam, peso) {
+    ctx.font = (peso || 600) + " " + tam + "px ui-monospace, Menlo, Consolas, monospace";
     ctx.textBaseline = "top";
     ctx.fillStyle = cor;
-    ctx.fillText(s, Math.round(x), Math.round(y));
+    ctx.fillText(s, x, y);
   }
 
-  function larguraTexto(ctx, s, tamanho) {
-    ctx.font = (tamanho || 6) + "px ui-monospace, Consolas, monospace";
+  function largura(ctx, s, tam, peso) {
+    ctx.font = (peso || 600) + " " + tam + "px ui-monospace, Menlo, Consolas, monospace";
     return ctx.measureText(s).width;
   }
 
-  function dinheiro(v) {
-    const n = Number(v);
-    if (!isFinite(n)) return "--";
-    if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1) + "M";
-    if (Math.abs(n) >= 100000) return (n / 1000).toFixed(1) + "k";
-    return n.toFixed(2);
+  function dinheiro(v, moeda) {
+    const n = Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2,
+                                                      maximumFractionDigits: 2 });
+    return moeda ? n + " " + moeda : n;
   }
 
-  // tela grande na parede da direita
-  function telaDaParede(ctx, total, lucro, moeda) {
-    const x = 524, y = 28, w = 348, h = 84;
-    ctx.fillStyle = "#0f1420";
-    ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
-    ctx.fillStyle = "#39506f";
-    ctx.fillRect(x - 6, y - 6, w + 12, 2);
-    ctx.fillStyle = "#07120e";
+  // Letreiro de neon na parede da esquerda, em cima.
+  function letreiro(ctx, nome) {
+    const x = OX - 150, y = OY + 42 - ALT_PAREDE;
+    brilho(ctx, NEON_ROSA, 18, function () {
+      ctx.strokeStyle = NEON_ROSA; ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, 128, 34);
+      ctx.font = "700 15px ui-monospace, Menlo, Consolas, monospace";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#ffd9ec";
+      ctx.fillText(nome.toUpperCase().slice(0, 11), x + 12, y + 10);
+    });
+  }
+
+  // Tela grande na parede da direita: o total de todos os andares.
+  function telaDaParede(ctx, total, lucro, moeda, andares) {
+    const x = OX + 40, y = OY + 26 - ALT_PAREDE, w = 190, h = 92;
+    ctx.fillStyle = "#070a12";
     ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = "#12291f";
-    for (let l = 2; l < h; l += 4) ctx.fillRect(x, y + l, w, 2);
-    texto(ctx, "TOTAL DOS ROBOS", x + 14, y + 10, "#3f8f60", 13);
-    texto(ctx, dinheiro(total) + (moeda ? " " + moeda : ""), x + 14, y + 30, "#8cf7b4", 28);
-    const cor = lucro >= 0 ? "#4ad97a" : "#ff5e5b";
-    texto(ctx, (lucro >= 0 ? "+" : "") + dinheiro(lucro), x + 14, y + 63, cor, 14);
+    const positivo = lucro >= 0;
+    const cor = positivo ? "#4ad97a" : "#ff6f6b";
+    brilho(ctx, cor, 12, function () {
+      ctx.strokeStyle = cor; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    });
+    texto(ctx, "TOTAL DOS ROBOS", x + 12, y + 11, "#6f7d9c", 10, 700);
+    texto(ctx, dinheiro(total, moeda), x + 12, y + 27, "#e9eefb", 19, 700);
+    texto(ctx, (positivo ? "+" : "") + dinheiro(lucro, ""), x + 12, y + 52, cor, 13, 700);
+    if (andares > 1) texto(ctx, "somando " + andares + " andares", x + 12, y + 70, "#6f7d9c", 10, 600);
+
+    // linha de grafico, so enfeite de parede, nao e cotacao
+    ctx.save();
+    ctx.strokeStyle = positivo ? "#2f7f52" : "#8a3c3c";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const px = x + 12 + i * 6, py = y + h - 14 - ((i * 7919) % 17);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
-  // quadro na parede da esquerda, so enfeite
-  function quadro(ctx) {
-    const x = 132, y = 40, w = 108, h = 68;
-    ctx.fillStyle = "#131a28";
-    ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
-    ctx.fillStyle = "#0d1522";
+  // Mesa, encostada no fundo da baia. O saldo daquele robo vai no monitor dela: e o lugar
+  // natural, e evita a placa de cada robo cobrir a do vizinho quando as nove estao cheias.
+  // A baia nao tem movel. Num tile de 150x75 ja cabe so o robo de 49x73: mesa, monitor e
+  // placa brigavam pelo mesmo espaco e nenhum dos tres lia. No lugar vai a base acesa no
+  // chao e um painel de holograma ligado a ela por um feixe, que e o que a referencia faz.
+  function corDoEstado(robo, ligado) {
+    if (!robo) return "#49556f";
+    if (robo.morto) return "#ff6f6b";
+    if (!ligado) return "#55618a";
+    return Number(robo.lucro_vida || 0) >= 0 ? "#4ad97a" : "#ff6f6b";
+  }
+
+  // Disco de luz no chao, debaixo do robo. E o que diz, de longe, quem esta operando.
+  function base(ctx, p, cor, ligado) {
+    const cx = p.x - 18, cy = p.y + 7;
+    ctx.save();
+    ctx.globalAlpha = ligado ? 0.22 : 0.08;
+    ctx.fillStyle = cor;
+    losango(ctx, cx, cy, 52, 26); ctx.fill();
+    ctx.restore();
+    brilho(ctx, cor, ligado ? 10 : 0, function () {
+      ctx.save(); ctx.globalAlpha = ligado ? 0.9 : 0.35;
+      ctx.strokeStyle = cor; ctx.lineWidth = 1;
+      losango(ctx, cx, cy, 52, 26); ctx.stroke();
+      ctx.restore();
+    });
+    return { x: cx, y: cy };
+  }
+
+  function painel(ctx, p, robo, ligado, destaque) {
+    const cor = corDoEstado(robo, ligado);
+    const b = base(ctx, p, robo ? cor : "#2f3a55", ligado);
+    if (!robo) return;
+
+    // 34 de altura e 96 acima do tile: no isometrico as fileiras ficam 37,5 apartadas
+    // na vertical, entao um painel mais alto que isso invade o da fileira de tras.
+    const w = 78, h = 34;
+    const x = Math.round(b.x - w / 2), y = Math.round(p.y - 96);
+
+    ctx.save();                                       // feixe: liga a base ao painel
+    ctx.globalAlpha = ligado ? 0.42 : 0.16;
+    const g = ctx.createLinearGradient(0, y + h, 0, b.y);
+    g.addColorStop(0, cor); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(b.x - 5, y + h); ctx.lineTo(b.x + 5, y + h);
+    ctx.lineTo(b.x + 16, b.y); ctx.lineTo(b.x - 16, b.y);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(6,9,18,0.9)";               // vidro do painel
     ctx.fillRect(x, y, w, h);
-    // graficozinho
-    ctx.fillStyle = "#2b6b4a";
-    let yy = y + h - 12;
-    for (let i = 0; i < w - 12; i += 6) {
-      const alt = 6 + ((i * 7) % 34);
-      ctx.fillRect(x + 6 + i, yy - alt, 4, alt);
+    ctx.save();                                       // lavagem de cor do holograma
+    ctx.globalAlpha = ligado ? 0.1 : 0.04; ctx.fillStyle = cor;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 0.05; ctx.fillStyle = "#ffffff"; // linhas de varredura
+    for (let i = 2; i < h; i += 3) ctx.fillRect(x, y + i, w, 1);
+    ctx.restore();
+    brilho(ctx, cor, destaque ? 14 : 8, function () {
+      ctx.strokeStyle = destaque ? NEON_CIANO : cor; ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    });
+
+    texto(ctx, (robo.nome || "").slice(0, 12), x + 5, y + 3,
+          destaque ? "#cdeaff" : "#9fb0d0", 9, 700);
+    ctx.save();                                       // risco de preco, so ambiente
+    ctx.strokeStyle = cor; ctx.globalAlpha = ligado ? 0.45 : 0.2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    const semente = (robo.magic || 7) % 11;
+    for (let i = 0; i <= 9; i++) {
+      const px = x + 5 + i * 7.5;
+      const py = y + 21 - ((i * (semente + 3) * 6) % 6);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
     }
-    ctx.fillStyle = "#4ad97a";
-    for (let i = 0; i < w - 12; i += 2) {
-      const v = y + h - 16 - 2 * Math.round(10 * Math.sin(i / 14) + i / 12);
-      ctx.fillRect(x + 6 + i, v, 2, 2);
-    }
-  }
+    ctx.stroke(); ctx.restore();
 
-  function vaso(ctx, gx, gy) {
-    const p = iso(gx, gy);
-    const x = Math.round(p.x - 10), y = Math.round(p.y - 40);
-    ctx.fillStyle = "#1f3a28";
-    ctx.fillRect(x + 4, y, 14, 6);
-    ctx.fillRect(x, y + 6, 22, 8);
-    ctx.fillRect(x + 2, y + 14, 18, 6);
-    ctx.fillStyle = "#2b5a3b";
-    ctx.fillRect(x + 6, y + 2, 10, 4);
-    ctx.fillStyle = "#7a4a2c";
-    ctx.fillRect(x + 6, y + 20, 10, 14);
-    ctx.fillStyle = "#5c3620";
-    ctx.fillRect(x + 6, y + 20, 10, 2);
-  }
-
-  function baia(ctx, slot, robo, destaque) {
-    const p = iso(slot.gx, slot.gy);
-    const mesa = SPRITES.MESA, tm = SPRITES.tamanho(mesa, ESC);
-    const mx = Math.round(p.x - tm.w / 2);
-    const my = Math.round(p.y + TH / 2 - 42);        // o tampo encosta no chao da baia
-
-    let corTela = "#161c28", corMoldura = "#46536f", corStatus = "#46536f";
-    if (robo) {
-      if (robo.morto) { corTela = "#3a1414"; corMoldura = "#ff5e5b"; corStatus = "#ff5e5b"; }
-      else if (robo.ligado && robo.executor_vivo) { corTela = "#13351f"; corMoldura = "#4ad97a"; corStatus = "#4ad97a"; }
-      else if (robo.ligado) { corTela = "#332c12"; corMoldura = "#ffd166"; corStatus = "#ffd166"; }
-      else { corTela = "#1a2030"; corMoldura = "#6d80a8"; corStatus = "#6d80a8"; }
-    }
-
-    // o robo primeiro: a mesa passa na frente e ele fica sentado atras dela
-    if (robo) {
-      const spr = SPRITES.ROBO, ts = SPRITES.tamanho(spr, ESC);
-      const corpo = CORES_ROBO[(robo.posicao_escritorio || 0) % CORES_ROBO.length];
-      const rx = Math.round(p.x - 24 - ts.w / 2);
-      const ry = my - ts.h + 26;
-      ctx.fillStyle = "#00000044";
-      ctx.fillRect(rx + 4, ry + ts.h - 4, ts.w - 8, 4);
-      SPRITES.desenhar(ctx, spr, rx, ry, { C: corpo, D: sombrear(corpo, -0.4), E: corStatus }, ESC);
-      if (destaque) {
-        ctx.fillStyle = "#5bc8ff";
-        ctx.fillRect(rx - 6, ry - 8, ts.w + 12, 2);
-        ctx.fillRect(rx - 6, ry - 8, 2, 10);
-        ctx.fillRect(rx + ts.w + 4, ry - 8, 2, 10);
-      }
-    }
-
-    SPRITES.desenhar(ctx, mesa, mx, my, { S: corTela, m: corMoldura }, ESC);
-
-    if (!robo) {
-      const s = "livre";
-      texto(ctx, s, mx + 54 - larguraTexto(ctx, s, 11) / 2, my + 6, "#55657f", 11);
-      return;
-    }
-
-    // telinha do monitor: barrinha do estado. O numero fica na placa, que sempre cabe.
-    const bx = mx + 44, by = my + 6;
-    ctx.fillStyle = corStatus;
-    ctx.fillRect(bx, by, 18, 2);
-    ctx.fillRect(bx, by + 5, 12, 2);
-    const positivo = (robo.lucro_vida || 0) >= 0;
-    ctx.fillStyle = positivo ? "#4ad97a" : "#ff5e5b";
-    const alturas = positivo ? [4, 8, 12] : [12, 8, 4];
-    alturas.forEach(function (h, i) { ctx.fillRect(bx + i * 5, by + 24 - h, 3, h); });
-
-    // placa com nome e saldo, logo abaixo da mesa
-    const nome = (robo.nome || "").slice(0, 14);
-    const valor = dinheiro(robo.saldo);
-    const resultado = robo.morto ? "PAROU" : (positivo ? "+" : "") + dinheiro(robo.lucro_vida);
-    const corRes = robo.morto ? "#ff5e5b" : (positivo ? "#4ad97a" : "#ff5e5b");
-    const linha2 = valor + "  " + resultado;
-    const lw = Math.ceil(Math.max(larguraTexto(ctx, nome, 12) + 12,
-                                  larguraTexto(ctx, linha2, 11))) + 14;
-    const lx = Math.round(p.x - lw / 2), ly = my + 46;
-    ctx.fillStyle = "#0d121df2";
-    ctx.fillRect(lx, ly, lw, 32);
-    ctx.fillStyle = destaque ? "#5bc8ff" : "#2b3448";
-    ctx.fillRect(lx, ly, lw, 2);
-    ctx.fillRect(lx, ly + 30, lw, 2);
-    ctx.fillRect(lx, ly, 2, 32);
-    ctx.fillRect(lx + lw - 2, ly, 2, 32);
-    ctx.fillStyle = corStatus;                       // pontinho do estado, antes do nome
-    ctx.fillRect(lx + 7, ly + 9, 6, 6);
-    texto(ctx, nome, lx + 18, ly + 3, destaque ? "#cfeaff" : "#dfe4f3", 12);
-    texto(ctx, valor, lx + 7, ly + 17, "#aab3cb", 11);
-    texto(ctx, resultado, lx + 7 + larguraTexto(ctx, valor + "  ", 11), ly + 17, corRes, 11);
-  }
-
-  function sombrear(hex, f) {
-    const n = parseInt(hex.slice(1), 16);
-    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    r = Math.max(0, Math.min(255, Math.round(r * (1 + f))));
-    g = Math.max(0, Math.min(255, Math.round(g * (1 + f))));
-    b = Math.max(0, Math.min(255, Math.round(b * (1 + f))));
-    return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+    const positivo = Number(robo.lucro_vida || 0) >= 0;
+    texto(ctx, (positivo ? "+" : "") + dinheiro(robo.lucro_vida, ""),
+          x + 5, y + h - 14, cor, 12, 700);
   }
 
   const Escritorio = {
     canvas: null, ctx: null, robos: [], destaque: null, caixas: [], moeda: "",
+    andar: 0, andares: 1, quadro: 0, nome: "AutoTrader",
+    giro: 0,          // conta os quadros; a cada 24 os robos olham para outro lado
+    olhares: {},      // id do robo -> direcao para onde ele esta virado agora
 
     iniciar: function (canvas) {
       this.canvas = canvas;
@@ -256,29 +337,29 @@
       this.robos = robos || [];
       this.destaque = destaque || null;
       this.moeda = moeda || "";
-      const ctx = this.ctx;
-      ctx.fillStyle = "#0a0c12";
-      ctx.fillRect(0, 0, LARG, ALT);
+      this.andares = Math.max(1, Math.ceil(this.robos.length / BAIAS.length));
+      if (this.andar >= this.andares) this.andar = this.andares - 1;
 
+      const ctx = this.ctx;
+      fundo(ctx);
       paredes(ctx);
+      laje(ctx);
       piso(ctx);
-      quadro(ctx);
+      letreiro(ctx, this.nome);
 
       let total = 0, lucro = 0;
       this.robos.forEach(function (r) {
         total += Number(r.patrimonio || 0);
         lucro += Number(r.lucro_vida || 0);
       });
-      telaDaParede(ctx, total, lucro, this.moeda);
+      telaDaParede(ctx, total, lucro, this.moeda, this.andares);
 
-      vaso(ctx, 0, ROWS - 1);
-      vaso(ctx, COLS - 1, 0);
-
-      // cada robo na sua baia; desenho de tras para frente
+      // so os robos deste andar
+      const daVez = this.robos.slice(this.andar * BAIAS.length, (this.andar + 1) * BAIAS.length);
       const porSlot = {};
-      this.robos.forEach(function (r, i) {
-        let p = ((r.posicao_escritorio != null ? r.posicao_escritorio : i) % BAIAS.length
-                 + BAIAS.length) % BAIAS.length;
+      daVez.forEach(function (r, i) {
+        let p = r.posicao_escritorio != null
+          ? ((r.posicao_escritorio % BAIAS.length) + BAIAS.length) % BAIAS.length : i;
         let voltas = 0;
         while (porSlot[p] !== undefined && voltas++ < BAIAS.length) p = (p + 1) % BAIAS.length;
         porSlot[p] = r;
@@ -286,32 +367,71 @@
 
       this.caixas = [];
       const self = this;
-      BAIAS.map(function (b, i) { return i; })
-        .sort(function (a, b) {
-          return (BAIAS[a].gx + BAIAS[a].gy) - (BAIAS[b].gx + BAIAS[b].gy);
-        })
-        .forEach(function (i) {
-          const robo = porSlot[i] || null;
-          baia(ctx, BAIAS[i], robo, robo && self.destaque === robo.id);
-          if (robo) {
-            const p = iso(BAIAS[i].gx, BAIAS[i].gy);
-            self.caixas.push({
-              id: robo.id, nome: robo.nome,
-              x: Math.round(p.x - 46), y: Math.round(p.y - 58), w: 96, h: 124,
-            });
-          }
-        });
+      // de tras para frente: no isometrico quem tem gx+gy maior esta mais perto da camera
+      const ordem = BAIAS.map(function (b, i) { return i; })
+        .sort(function (a, c) { return (BAIAS[a].gx + BAIAS[a].gy) - (BAIAS[c].gx + BAIAS[c].gy); });
+      ordem.forEach(function (i) {
+        const b = BAIAS[i];                 // de tras para frente
+        const r = porSlot[i] || null;
+        const cor = r ? CORES_ROBO[(r.posicao_escritorio != null ? r.posicao_escritorio : i)
+                                   % CORES_ROBO.length] : "#2a3448";
+        const ligado = !!(r && r.ligado && !r.morto);
+        const p = iso(b.gx, b.gy);
+        if (!r) { painel(ctx, p, null, false, false); return; }
+        const olhar = r.direcao != null ? r.direcao
+                    : (self.olhares[r.id] != null ? self.olhares[r.id] : DIR_BAIA[i]);
+        const spr = SPRITES.robo(cor, olhar,
+                                 ligado ? self.quadro : 0,
+                                 { aceso: ligado, perdendo: Number(r.lucro_vida || 0) < 0 });
+        const w = Math.round(SPRITES.LARG * ESC), h = Math.round(SPRITES.ALT * ESC);
+        const rx = Math.round(p.x - 18 - w / 2), ry = Math.round(p.y + 10 - h);
+        painel(ctx, p, r, ligado, self.destaque === r.id);  // base e holograma, atras do robo
+        ctx.drawImage(spr, rx, ry, w, h);
+        if (self.destaque === r.id) {
+          brilho(ctx, NEON_CIANO, 10, function () {
+            ctx.strokeStyle = NEON_CIANO; ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx + 7.5, ry + 1.5, w - 15, h - 10);
+          });
+        }
+        // a area de clique cobre o robo e a mesa dele, porque os dois sao o mesmo robo
+        // a area de clique cobre o robo e o painel dele: os dois sao o mesmo robo
+        self.caixas.push({ id: r.id, nome: r.nome, x: rx + 7, y: p.y - 96,
+                           w: w - 14, h: 120 });
+      });
 
-      if (this.robos.length > BAIAS.length) {
-        const s = "mostrando " + BAIAS.length + " de " + this.robos.length
-                + " robos; os outros estao na lista ao lado";
-        texto(ctx, s, (LARG - larguraTexto(ctx, s, 14)) / 2, ALT - 26, "#8b95b4", 14);
+      if (this.andares > 1) {                         // indicador de andar
+        const s = "andar " + (this.andar + 1) + " de " + this.andares;
+        texto(ctx, s, LARG - largura(ctx, s, 12, 700) - 18, 16, "#8b95b4", 12, 700);
       }
-
       if (this.robos.length === 0) {
         const s = "escritorio vazio: crie uma estrategia e o primeiro robo senta aqui";
-        texto(ctx, s, (LARG - larguraTexto(ctx, s, 16)) / 2, ALT - 36, "#8b95b4", 16);
+        texto(ctx, s, (LARG - largura(ctx, s, 14, 600)) / 2, ALT - 34, "#6f7d9c", 14, 600);
       }
+    },
+
+    // Chamado por um temporizador. Anda o quadro da caminhada e, de tempos em tempos,
+    // vira os robos ligados para outro lado, usando as oito direcoes do sprite. Robo
+    // desligado fica parado no quadro 0: so quem esta operando se mexe.
+    animar: function () {
+      this.quadro = (this.quadro + 1) % 4;
+      this.giro = (this.giro + 1) % 28;
+      if (this.giro === 0) {
+        const self = this;
+        this.robos.forEach(function (r) {
+          if (!r.ligado || r.morto) return;
+          if (Math.random() < 0.45) return;             // nem todos viram de uma vez
+          const atual = self.olhares[r.id];
+          let d = Math.floor(Math.random() * 8);
+          if (d === atual) d = (d + 1) % 8;
+          self.olhares[r.id] = d;
+        });
+      }
+      if (this.robos.length) this.desenhar(this.robos, this.destaque, this.moeda);
+    },
+
+    irParaAndar: function (n) {
+      this.andar = Math.max(0, Math.min(this.andares - 1, n));
+      this.desenhar(this.robos, this.destaque, this.moeda);
     },
   };
 
