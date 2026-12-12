@@ -58,7 +58,24 @@ Nao e decisao, e trabalho seu, e vem antes de qualquer venda. O roteiro esta em
 executor compila numa maquina Windows de verdade a cada envio, mas nunca rodou dentro do
 MetaTrader, porque o compilador nao executa o robo.
 
-## 7. Tirar o gatilho por branch do workflow do instalador
+## 7. Tratar o design
+
+Vem depois do item 6, porque mexer no visual antes de o executor provar que opera certo e
+trocar a ordem do risco. O que esta no ar hoje e o visual minimo que eu precisei para poder
+testar o fluxo: cor, espacamento e tipografia foram escolhidos para a tela existir, nao para
+ficar boa.
+
+O que a passada de design pega, em ordem de impacto: o escritorio em pixel art, que hoje e
+desenho de canvas feito na mao e e o que o cliente olha o dia inteiro; as fichas de robo e os
+numeros de saldo, que sao a leitura rapida de ganho e perda; os modais de nome, valor e
+importacao, que e onde o cliente decide dinheiro; e a tela de configuracao, a primeira que ele
+ve depois de instalar.
+
+Quando voce testar, me manda print do que te incomodou, com o nome da tela. Isso encurta a
+passada de dias para horas, porque eu paro de adivinhar o que esta feio e vou no ponto. Nada
+disso mexe em regra de operacao: e `estatico/css`, `estatico/js` e o desenho do canvas.
+
+## 8. Tirar o gatilho por branch do workflow do instalador
 
 Detalhe tecnico, para quando a branch virar `main`. Hoje o instalador e montado a cada envio de
 codigo, porque e assim que voce consegue baixar o `.exe` enquanto o trabalho esta na branch. Isso
