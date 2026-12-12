@@ -254,6 +254,3 @@ class Registro:
                     continue
                 ponte.gravar_estrategia(robo.id, est)
             self._sincronizar(robo)
-
-
-REGISTRO = Registro()

@@ -1,5 +1,9 @@
 """Testes do registro de robos."""
 import json
+import os
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
 
 
 
@@ -162,3 +166,25 @@ def test_arquivo_corrompido_nao_derruba(reg, tmp_path):
     reg.caminho.write_text("{isso nao e json", encoding="utf-8")
     outro = Registro(reg.caminho)
     assert outro.todos() == []
+
+
+def test_importar_o_modulo_nao_encosta_no_disco(tmp_path):
+    """Nada de criar pasta so por ser importado.
+
+    Ja houve um Registro() solto no fim do modulo: so de importar, ele criava
+    %APPDATA%\\AutoTrader e lia robos.json antes de o programa decidir qualquer coisa.
+    Num teste isso atropelava o isolamento; no cliente, criava pasta ate para `--versao`.
+    """
+    import subprocess
+    import sys
+    lar = tmp_path / "lar"
+    lar.mkdir()
+    amb = {k: v for k, v in os.environ.items()
+           if k not in ("AUTOTRADER_DADOS", "AUTOTRADER_APPDATA")}
+    amb["HOME"] = str(lar)
+    amb["PYTHONPATH"] = str(RAIZ / "app")
+    r = subprocess.run([sys.executable, "-c",
+                        "import autotrader.robos.registro, autotrader.web.servidor"],
+                       env=amb, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert list(lar.iterdir()) == []
