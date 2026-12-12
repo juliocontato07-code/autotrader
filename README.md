@@ -44,6 +44,7 @@ na demo pode ser mandado para a real, e la ele **recomeca do zero**, com um valo
 - [`docs/CRIADOR.md`](docs/CRIADOR.md) — os dois modos de criar estrategia com IA
 - [`docs/ATUALIZACOES.md`](docs/ATUALIZACOES.md) — por que uma versao nova nunca muda o robo de ninguem
 - [`docs/INSTALADOR.md`](docs/INSTALADOR.md) — **onde pegar o `.exe`** e como ele e gerado
+- [`docs/COMO_TESTAR.md`](docs/COMO_TESTAR.md) — **o roteiro de teste na sua maquina**, do instalador ate a conta real
 - [`docs/CORRETORAS.md`](docs/CORRETORAS.md) — o que conferir antes de por uma corretora na lista
 - [`docs/RECOMENDACOES.md`](docs/RECOMENDACOES.md) — as decisoes ja fechadas
 
