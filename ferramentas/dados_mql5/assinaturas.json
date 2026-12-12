@@ -1,0 +1,888 @@
+{
+ "iAC": {
+  "slug": "iac",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   }
+  ]
+ },
+ "iAD": {
+  "slug": "iad",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iADX": {
+  "slug": "iadx",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "adx_period"
+   }
+  ]
+ },
+ "iADXWilder": {
+  "slug": "iadxwilder",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "adx_period"
+   }
+  ]
+ },
+ "iAlligator": {
+  "slug": "ialligator",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "jaw_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "jaw_shift"
+   },
+   {
+    "tipo": "int",
+    "nome": "teeth_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "teeth_shift"
+   },
+   {
+    "tipo": "int",
+    "nome": "lips_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "lips_shift"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iAMA": {
+  "slug": "iama",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ama_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "fast_ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "slow_ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ama_shift"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iAO": {
+  "slug": "iao",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   }
+  ]
+ },
+ "iATR": {
+  "slug": "iatr",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   }
+  ]
+ },
+ "iBands": {
+  "slug": "ibands",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "bands_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "bands_shift"
+   },
+   {
+    "tipo": "double",
+    "nome": "deviation"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iBearsPower": {
+  "slug": "ibearspower",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   }
+  ]
+ },
+ "iBullsPower": {
+  "slug": "ibullspower",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   }
+  ]
+ },
+ "iBWMFI": {
+  "slug": "ibwmfi",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iCCI": {
+  "slug": "icci",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iChaikin": {
+  "slug": "ichaikin",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "fast_ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "slow_ma_period"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iDEMA": {
+  "slug": "idema",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iDeMarker": {
+  "slug": "idemarker",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   }
+  ]
+ },
+ "iEnvelopes": {
+  "slug": "ienvelopes",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   },
+   {
+    "tipo": "double",
+    "nome": "deviation"
+   }
+  ]
+ },
+ "iForce": {
+  "slug": "iforce",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iFractals": {
+  "slug": "ifractals",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   }
+  ]
+ },
+ "iFrAMA": {
+  "slug": "iframa",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iGator": {
+  "slug": "igator",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "jaw_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "jaw_shift"
+   },
+   {
+    "tipo": "int",
+    "nome": "teeth_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "teeth_shift"
+   },
+   {
+    "tipo": "int",
+    "nome": "lips_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "lips_shift"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iIchimoku": {
+  "slug": "iichimoku",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "tenkan_sen"
+   },
+   {
+    "tipo": "int",
+    "nome": "kijun_sen"
+   },
+   {
+    "tipo": "int",
+    "nome": "senkou_span_b"
+   }
+  ]
+ },
+ "iMA": {
+  "slug": "ima",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iMACD": {
+  "slug": "imacd",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "fast_ema_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "slow_ema_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "signal_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iMFI": {
+  "slug": "imfi",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iMomentum": {
+  "slug": "imomentum",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "mom_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iOBV": {
+  "slug": "iobv",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iOsMA": {
+  "slug": "iosma",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "fast_ema_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "slow_ema_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "signal_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iRSI": {
+  "slug": "irsi",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iRVI": {
+  "slug": "irvi",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   }
+  ]
+ },
+ "iSAR": {
+  "slug": "isar",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "double",
+    "nome": "step"
+   },
+   {
+    "tipo": "double",
+    "nome": "maximum"
+   }
+  ]
+ },
+ "iStdDev": {
+  "slug": "istddev",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iStochastic": {
+  "slug": "istochastic",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "Kperiod"
+   },
+   {
+    "tipo": "int",
+    "nome": "Dperiod"
+   },
+   {
+    "tipo": "int",
+    "nome": "slowing"
+   },
+   {
+    "tipo": "ENUM_MA_METHOD",
+    "nome": "ma_method"
+   },
+   {
+    "tipo": "ENUM_STO_PRICE",
+    "nome": "price_field"
+   }
+  ]
+ },
+ "iTEMA": {
+  "slug": "itema",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iTriX": {
+  "slug": "itrix",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iVIDyA": {
+  "slug": "ividya",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "cmo_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ema_period"
+   },
+   {
+    "tipo": "int",
+    "nome": "ma_shift"
+   },
+   {
+    "tipo": "ENUM_APPLIED_PRICE",
+    "nome": "applied_price"
+   }
+  ]
+ },
+ "iVolumes": {
+  "slug": "ivolumes",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "ENUM_APPLIED_VOLUME",
+    "nome": "applied_volume"
+   }
+  ]
+ },
+ "iWPR": {
+  "slug": "iwpr",
+  "parametros": [
+   {
+    "tipo": "string",
+    "nome": "symbol"
+   },
+   {
+    "tipo": "ENUM_TIMEFRAMES",
+    "nome": "period"
+   },
+   {
+    "tipo": "int",
+    "nome": "calc_period"
+   }
+  ]
+ }
+}

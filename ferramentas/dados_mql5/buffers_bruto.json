@@ -1,0 +1,154 @@
+{
+ "iac": {
+  "nota": null,
+  "property": "2"
+ },
+ "iad": {
+  "nota": null,
+  "property": "1"
+ },
+ "iadx": {
+  "nota": "The buffer numbers are the following: 0 - MAIN_LINE, 1 - PLUSDI_LINE, 2 - MINUSDI_LINE.",
+  "property": "3"
+ },
+ "iadxwilder": {
+  "nota": "The buffer numbers are the following: 0 - MAIN_LINE, 1 - PLUSDI_LINE, 2 - MINUSDI_LINE.",
+  "property": "3"
+ },
+ "ialligator": {
+  "nota": "The buffer numbers are the following: 0 - GATORJAW_LINE, 1 - GATORTEETH_LINE, 2 - GATORLIPS_LINE.",
+  "property": "3"
+ },
+ "iama": {
+  "nota": null,
+  "property": "1"
+ },
+ "iao": {
+  "nota": null,
+  "property": "2"
+ },
+ "iatr": {
+  "nota": null,
+  "property": "1"
+ },
+ "ibands": {
+  "nota": "The buffer numbers are the following: 0 - BASE_LINE, 1 - UPPER_BAND, 2 - LOWER_BAND",
+  "property": "3"
+ },
+ "ibearspower": {
+  "nota": null,
+  "property": "1"
+ },
+ "ibullspower": {
+  "nota": null,
+  "property": "1"
+ },
+ "ibwmfi": {
+  "nota": null,
+  "property": "2"
+ },
+ "icci": {
+  "nota": null,
+  "property": "1"
+ },
+ "ichaikin": {
+  "nota": null,
+  "property": "1"
+ },
+ "idema": {
+  "nota": null,
+  "property": "1"
+ },
+ "idemarker": {
+  "nota": null,
+  "property": "1"
+ },
+ "ienvelopes": {
+  "nota": "The buffer numbers: 0 - UPPER_LINE, 1 - LOWER_LINE.",
+  "property": "2"
+ },
+ "iforce": {
+  "nota": null,
+  "property": "1"
+ },
+ "ifractals": {
+  "nota": "The buffer numbers are the following: 0 - UPPER_LINE, 1 - LOWER_LINE.",
+  "property": "1"
+ },
+ "iframa": {
+  "nota": null,
+  "property": "1"
+ },
+ "igator": {
+  "nota": "Buffer numbers: 0 - UPPER_HISTOGRAM, 1 - color buffer of the upper histogram, 2 - LOWER_HISTOGRAM, 3 - color buffer of the lower histogram.",
+  "property": "4"
+ },
+ "iichimoku": {
+  "nota": "The buffer numbers: 0 - TENKANSEN_LINE, 1 - KIJUNSEN_LINE, 2 - SENKOUSPANA_LINE, 3 - SENKOUSPANB_LINE, 4 - CHIKOUSPAN_LINE.",
+  "property": "5"
+ },
+ "ima": {
+  "nota": null,
+  "property": "1"
+ },
+ "imacd": {
+  "nota": "The buffer numbers are the following: 0 - MAIN_LINE, 1 - SIGNAL_LINE.",
+  "property": "2"
+ },
+ "imfi": {
+  "nota": null,
+  "property": "1"
+ },
+ "imomentum": {
+  "nota": null,
+  "property": "1"
+ },
+ "iobv": {
+  "nota": null,
+  "property": "1"
+ },
+ "iosma": {
+  "nota": null,
+  "property": "1"
+ },
+ "irsi": {
+  "nota": null,
+  "property": "1"
+ },
+ "irvi": {
+  "nota": "The buffer numbers are the following: 0 - MAIN_LINE, 1 - SIGNAL_LINE.",
+  "property": "2"
+ },
+ "isar": {
+  "nota": null,
+  "property": "1"
+ },
+ "istddev": {
+  "nota": null,
+  "property": "1"
+ },
+ "istochastic": {
+  "nota": "The buffer numbers: 0 - MAIN_LINE, 1 - SIGNAL_LINE.",
+  "property": "2"
+ },
+ "itema": {
+  "nota": null,
+  "property": "1"
+ },
+ "itrix": {
+  "nota": null,
+  "property": "1"
+ },
+ "ividya": {
+  "nota": null,
+  "property": "1"
+ },
+ "ivolumes": {
+  "nota": null,
+  "property": "2"
+ },
+ "iwpr": {
+  "nota": null,
+  "property": "1"
+ }
+}
