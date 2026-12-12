@@ -38,6 +38,8 @@ na demo pode ser mandado para a real, e la ele **recomeca do zero**, com um valo
 
 ## Documentos
 
+- [`docs/FILA.md`](docs/FILA.md) — **o que falta**, em ordem, e o que depende de decisao sua
+
 - [`docs/PRODUTO.md`](docs/PRODUTO.md) — o que o produto e, e o que ele nao e
 - [`docs/SCHEMA.md`](docs/SCHEMA.md) — o formato de estrategia que o executor le
 - [`docs/INDICADORES.md`](docs/INDICADORES.md) — os 38 indicadores do MT5 e como cada um entra
