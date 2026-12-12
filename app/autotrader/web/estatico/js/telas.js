@@ -306,10 +306,14 @@ Por exemplo: "comprar ouro quando a media de 9 cruzar a de 21 para cima, no graf
 
       <h4>Chave do Google (gratuita)</h4>
       <ol class="passos">
-        <li>Abra o Google AI Studio e entre com a sua conta Google.</li>
+        <li>Abra <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">aistudio.google.com</a>
+            e entre com a sua conta Google. Se o endereco nao abrir no clique, copie e cole no navegador.</li>
         <li>Clique em "Get API key" e depois em "Create API key".</li>
-        <li>Copie a chave e cole aqui embaixo. Nao precisa de cartao.</li>
+        <li>Copie a chave, que comeca com AIza, e cole aqui embaixo. Nao precisa de cartao.</li>
       </ol>
+      <p class="sub">A chave e sua e fica neste computador. No plano gratuito do Google, as conversas
+        podem ser usadas por eles para melhorar os modelos deles, entao nao escreva nada pessoal no
+        chat. Se preferir nao usar chave, use a opcao de copiar o prompt para outra IA.</p>
       <label class="campo"><span>Sua chave
         ${ia.tem_chave ? `(ja cadastrada, termina em ${esc(ia.chave_final)})` : "(nao cadastrada)"}</span>
         <input type="password" id="chave-ia" placeholder="${ia.tem_chave ? "deixe em branco para manter a atual" : "AIza..."}"></label>

@@ -206,3 +206,7 @@ body {
   .lista { width: 100%; flex: 1 1 auto; }
   .portas { grid-template-columns: 1fr; }
 }
+
+/* link dentro das janelas: o cliente precisa ver que da para clicar */
+.modal a { color: var(--azul); text-decoration: underline; }
+.modal a:hover { color: #fff; }
