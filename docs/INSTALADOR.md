@@ -9,14 +9,24 @@ Windows, pelo workflow `.github/workflows/release.yml`.
 
 ## Onde voce pega o arquivo
 
-**Pela tag (funciona agora):** publique uma tag `v...`. O workflow roda e cria um **rascunho**
-em **Releases** com o `.exe` dentro, pronto para voce baixar e subir na plataforma de venda. Para
-um teste, use uma tag de teste, tipo `v1.0.0-rc1`: o rascunho nasce fechado do mesmo jeito e voce
-apaga depois.
+**Agora, para voce testar:** a cada envio de codigo para a branch do trabalho o workflow roda
+sozinho. No GitHub, aba **Actions** > workflow **instalador** > o run de cima > secao
+**Artifacts**, no fim da pagina > `instalador`. Baixa um `.zip` com o `.exe` dentro. Esse caminho
+nao publica release nenhum.
 
-**Pelo botao (funciona depois que este codigo estiver na branch principal):** aba **Actions** >
-workflow **instalador** > **Run workflow**. Esse caminho nao publica release nenhum: o arquivo
-fica em **Artifacts**, no fim da pagina do run, num `.zip` com o `.exe` dentro.
+**Para a versao de venda:** publique uma tag `v...`. Dai o workflow tambem cria um **rascunho** em
+**Releases**, com o `.exe` pronto para baixar e subir na plataforma de venda. O rascunho so fica
+visivel quando voce clicar em Publish.
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+A tag tem que sair da sua maquina ou do site do GitHub: a sessao que escreve este codigo so tem
+permissao de enviar para a branch do trabalho, nao de criar tag.
+
+**Pelo botao, depois que este codigo estiver na branch principal:** aba **Actions** > workflow
+**instalador** > **Run workflow**. Tambem so guarda em Artifacts.
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
