@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from autotrader import backtest, dados, indicadores as ind, metricas, risco
-from autotrader.config import Ativo
-from autotrader.strategies import REGISTRO, criar
-from autotrader.strategies.base import Estrategia, Sinal
+from motor_py import backtest, dados, indicadores as ind, metricas, risco
+from motor_py.config import Ativo
+from motor_py.strategies import REGISTRO, criar
+from motor_py.strategies.base import Estrategia, Sinal
 
 ATIVO = Ativo("TEST", ponto=0.0001, contrato=100000, lote_min=0.01, lote_passo=0.01, spread_pontos=0, comissao_lote=0)
 

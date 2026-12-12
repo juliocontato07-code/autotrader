@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parent.parent.parent  # raiz do repositorio
 
 
 @dataclass(frozen=True)

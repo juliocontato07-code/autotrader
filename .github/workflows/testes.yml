@@ -1,0 +1,24 @@
+name: testes
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Conferir que o catalogo gerado esta em dia
+        run: |
+          python ferramentas/gerar_catalogo.py
+          git diff --exit-code -- app/autotrader/schema/indicadores.json \
+            || { echo "::error::indicadores.json esta diferente do gerador. Rode ferramentas/gerar_catalogo.py e commite."; exit 1; }
+      - name: Testes
+        run: python -m pytest -q
