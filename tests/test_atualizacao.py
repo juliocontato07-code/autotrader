@@ -5,6 +5,7 @@ import json
 import pytest
 
 from autotrader import atualizacao as a
+from autotrader import atualizacao as a_mod   # 'a' e nome de parametro nos testes de versao
 from autotrader.mt5 import ponte
 
 
@@ -97,3 +98,35 @@ def test_procurar_nao_derruba_sem_rede(monkeypatch):
     monkeypatch.setattr(a.urllib.request, "urlopen", falha)
     with pytest.raises(a.ErroAtualizacao):
         a.procurar("https://exemplo.com/versao.json", "1.0.0")
+
+
+# ------------------------------- comparar versao sem nunca derrubar a procura
+
+@pytest.mark.parametrize("a,b,esperado", [
+    ("1.0.1", "1.0.0", True),
+    ("1.0.0", "1.0.0", False),
+    ("1.0.0", "1.0.1", False),
+    ("1.10.0", "1.9.0", True),        # 10 e maior que 9, nao menor
+    ("2.0", "1.9.9", True),           # tamanhos diferentes
+    ("1.0", "1.0.0", False),
+    ("1.0.0.1", "1.0.0", True),
+    # pre-lancamento vem antes do definitivo
+    ("1.0.0", "1.0.0-rc1", True),
+    ("1.0.0-rc1", "1.0.0", False),
+    ("1.0.0-rc2", "1.0.0-rc1", True),
+    ("1.0.1-rc1", "1.0.0", True),
+    # lixo nao pode levantar erro: a procura de atualizacao nao pode sair do ar
+    ("abc", "1.0.0", False),
+    ("1.0.0", "abc", True),
+    ("", "1.0.0", False),
+    ("1.0.0", "", True),
+    (" 1.0.1 ", "1.0.0", True),
+])
+def test_comparar_versao(a, b, esperado):
+    assert a_mod.maior(a, b) is esperado
+
+
+def test_comparar_versao_nunca_levanta():
+    for v in ("", "   ", "abc", "1.x.3", "v1.0.0", "1..0", "1.0.0-rc1", None):
+        a_mod.maior(str(v), "1.0.0")
+        a_mod.maior("1.0.0", str(v))

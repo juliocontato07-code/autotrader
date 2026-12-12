@@ -61,15 +61,31 @@ class Versao:
                 "notas": self.notas, "tamanho": self.tamanho}
 
 
+def _partes(v: str) -> tuple[list[int], int, str]:
+    """Numeros da versao, e 0 quando ela tem sufixo (1.0.0-rc1 vem antes de 1.0.0).
+
+    Nao levanta erro de proposito. O numero que vem do arquivo de versoes ja passou pela
+    conferencia de Versao.de_dict, mas o numero da versao INSTALADA vem do proprio programa, e
+    uma build de teste pode se chamar 1.0.0-rc1. Quebrar aqui tiraria do ar a procura de
+    atualizacao inteira, que e justamente o que nao pode acontecer.
+    """
+    base, _, sufixo = str(v).strip().partition("-")
+    numeros = []
+    for pedaco in base.split("."):
+        achado = re.match(r"\d+", pedaco.strip())
+        numeros.append(int(achado.group()) if achado else 0)
+    return numeros, (0 if sufixo else 1), sufixo
+
+
 def maior(a: str, b: str) -> bool:
     """a e maior que b, comparando numero a numero."""
-    pa = [int(x) for x in a.split(".")]
-    pb = [int(x) for x in b.split(".")]
+    pa, estavel_a, sufixo_a = _partes(a)
+    pb, estavel_b, sufixo_b = _partes(b)
     while len(pa) < len(pb):
         pa.append(0)
     while len(pb) < len(pa):
         pb.append(0)
-    return pa > pb
+    return (pa, estavel_a, sufixo_a) > (pb, estavel_b, sufixo_b)
 
 
 def procurar(url_versoes: str, versao_atual: str) -> Versao | None:
