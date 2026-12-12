@@ -9,12 +9,14 @@ Windows, pelo workflow `.github/workflows/release.yml`.
 
 ## Onde voce pega o arquivo
 
-**Para testar, sem publicar nada:** a cada envio de codigo o workflow roda e guarda o instalador
-em Actions. No GitHub, aba **Actions** > workflow **instalador** > o run de cima > secao
-**Artifacts** > `instalador`. Baixa um `.zip` com o `.exe` dentro.
+**Pela tag (funciona agora):** publique uma tag `v...`. O workflow roda e cria um **rascunho**
+em **Releases** com o `.exe` dentro, pronto para voce baixar e subir na plataforma de venda. Para
+um teste, use uma tag de teste, tipo `v1.0.0-rc1`: o rascunho nasce fechado do mesmo jeito e voce
+apaga depois.
 
-**Para a versao de verdade:** publique uma tag. Dai o workflow tambem cria um rascunho em
-**Releases** com o `.exe` pronto para voce baixar e subir na plataforma de venda.
+**Pelo botao (funciona depois que este codigo estiver na branch principal):** aba **Actions** >
+workflow **instalador** > **Run workflow**. Esse caminho nao publica release nenhum: o arquivo
+fica em **Artifacts**, no fim da pagina do run, num `.zip` com o `.exe` dentro.
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0

@@ -2,14 +2,12 @@ name: instalador
 
 # Gera o arquivo que o cliente baixa: um instalador unico, AutoTrader-<versao>-instalador.exe.
 #
-# Roda sozinho quando uma tag v* e enviada (e aí publica no Releases, como rascunho), e
-# tambem a mao pelo botao Run workflow, ou quando o empacotamento muda (aí so guarda o
-# arquivo em Artifacts, sem publicar nada).
+# Roda quando uma tag v* e enviada, e aí tambem publica um rascunho no Releases.
+# Depois que este workflow estiver na branch principal, roda tambem a mao, pelo botao
+# Run workflow da aba Actions, e aí so guarda o arquivo em Artifacts, sem publicar nada.
 on:
   push:
     tags: ["v*"]
-    # TEMPORARIO: so para conferir o empacotamento. Sai antes do primeiro release de verdade.
-    branches: ["claude/**"]
   workflow_dispatch:
     inputs:
       versao:
