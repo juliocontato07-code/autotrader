@@ -184,7 +184,32 @@
           <button class="bt bt-principal" data-acao="outra-ia">Abrir</button>
         </div>
       </div>
+      <h4 style="margin-bottom:4px">Comecar de um exemplo</h4>
+      <p class="sub">Modelos classicos de mercado, prontos para voce mexer. Nao sao promessa de
+        lucro e ninguem testou eles na sua corretora: use como ponto de partida, rode no Testador
+        de Estrategia do MetaTrader e depois na conta demo.</p>
+      <div id="lista-exemplos" class="pensando">carregando...</div>
     `);
+    carregarExemplos();
+  }
+
+  async function carregarExemplos() {
+    const alvo = document.getElementById("lista-exemplos");
+    if (!alvo) return;
+    try {
+      const d = await API.exemplos();
+      if (!d.exemplos || !d.exemplos.length) { alvo.innerHTML = ""; return; }
+      alvo.className = "";
+      alvo.innerHTML = d.exemplos.map(e => `
+        <div class="info">
+          <span><b style="color:var(--texto)">${esc(e.titulo)}</b><br>${esc(e.resumo)}
+            <br><small>${esc(e.ativo)} ${esc(e.timeframe)}</small></span>
+          <span><button class="bt bt-pequeno" data-acao="usar-exemplo" data-id="${esc(e.arquivo)}">Usar</button></span>
+        </div>`).join("");
+    } catch (e) {
+      alvo.className = "";
+      alvo.innerHTML = erroCaixa(e.message);
+    }
   }
 
   function outraIA() {

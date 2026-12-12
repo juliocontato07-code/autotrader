@@ -1,0 +1,52 @@
+AutoTrader
+==========
+
+O que e: um programa que deixa voce montar os seus proprios robos de operacao e rodar eles
+sozinhos na sua conta do MetaTrader 5. O programa nao opera por voce e nao decide estrategia:
+quem decide e voce.
+
+Antes de comecar
+----------------
+1. Tenha o MetaTrader 5 instalado e com a sua conta logada.
+2. Comece sempre numa CONTA DEMO. So leve um robo para a conta real depois de ver, com os seus
+   proprios olhos, que ele faz o que voce espera.
+3. Deixe o botao "Algo Trading" do MetaTrader ligado (fica verde). Sem ele, nenhum robo opera.
+
+Como funciona
+-------------
+- O AutoTrader abre um painel no seu navegador, na sua propria maquina. Nada e enviado para
+  nenhum servidor nosso.
+- Os robos rodam DENTRO do MetaTrader 5, como Expert Advisor. O programa instala o executor nas
+  suas instalacoes do MetaTrader; voce arrasta ele para o grafico uma vez por robo, colando o Id
+  que o painel mostra.
+- Toda operacao de todo robo sai com stop e alvo mandados junto com a ordem. Eles ficam no
+  servidor da corretora, entao continuam valendo mesmo com o computador desligado.
+
+O criador de estrategias
+------------------------
+Duas formas, as duas de graca:
+1. Conversar no proprio programa, com uma chave gratuita que voce cria no Google AI Studio
+   (sem cartao). A chave fica no seu computador.
+2. Copiar um prompt pronto, colar na IA que voce ja usa (ChatGPT, Claude, Gemini, outra) e trazer
+   a resposta de volta.
+Nos dois casos o programa confere a estrategia campo por campo antes de criar o robo.
+
+Seus dados
+----------
+Robos, estrategias, conversas e configuracoes ficam em:
+    %APPDATA%\AutoTrader
+Atualizacao nenhuma apaga essa pasta, e desinstalar o programa tambem nao.
+
+Atualizacoes
+------------
+Quando sair uma versao nova, o programa avisa e pergunta duas coisas, em momentos separados:
+- baixar: nada para, seus robos seguem operando;
+- instalar: durante a instalacao nenhuma operacao NOVA e aberta, e as abertas continuam.
+Atualizacao nenhuma muda o robo de ninguem: cada robo continua na versao do executor com que
+nasceu, ate voce pedir a troca no proprio robo.
+
+Aviso
+-----
+Operar no mercado tem risco de perda. Nada aqui e promessa de lucro nem recomendacao de
+investimento. Os exemplos que vem no programa sao modelos de estudo, nao estrategias testadas na
+sua corretora. Voce e responsavel pelos robos que criar e pelo dinheiro que alocar neles.

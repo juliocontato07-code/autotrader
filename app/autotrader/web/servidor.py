@@ -7,6 +7,7 @@ o cliente usa o chat, a API do Google com a chave dele.
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from pathlib import Path
 from typing import Any
@@ -248,6 +249,29 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
     def importar_json(corpo: dict = Body(...)):
         imp = importar(str(corpo.get("texto") or ""))
         return {"ok": imp.ok, **imp.como_dict()}
+
+    @app.get("/api/exemplos")
+    def exemplos():
+        pasta = Path(__file__).resolve().parent.parent / "schema" / "exemplos"
+        arq = pasta / "indice.json"
+        if not arq.exists():
+            return {"ok": True, "exemplos": []}
+        try:
+            return {"ok": True, **json.loads(arq.read_text(encoding="utf-8"))}
+        except (OSError, json.JSONDecodeError) as ex:
+            return _erro(ValueError(f"nao consegui ler os exemplos: {ex}"))
+
+    @app.get("/api/exemplos/{arquivo}")
+    def exemplo(arquivo: str):
+        if not re.match(r"^[a-z0-9_]+\.json$", arquivo) or arquivo == "indice.json":
+            return _erro(ValueError("exemplo desconhecido."), 404)
+        caminho = Path(__file__).resolve().parent.parent / "schema" / "exemplos" / arquivo
+        if not caminho.exists():
+            return _erro(ValueError("exemplo desconhecido."), 404)
+        try:
+            return {"ok": True, "estrategia": json.loads(caminho.read_text(encoding="utf-8"))}
+        except (OSError, json.JSONDecodeError) as ex:
+            return _erro(ValueError(f"nao consegui ler o exemplo: {ex}"))
 
     @app.get("/api/indicadores")
     def indicadores():

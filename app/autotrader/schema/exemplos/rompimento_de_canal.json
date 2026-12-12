@@ -1,0 +1,115 @@
+{
+ "schema_versao": 1,
+ "nome": "Rompimento de canal",
+ "ativo": "XAUUSD",
+ "timeframe": "M15",
+ "indicadores": {
+  "canal": {
+   "funcao": "iBands",
+   "params": {
+    "bands_period": 20,
+    "bands_shift": 0,
+    "deviation": 2.0,
+    "applied_price": "PRICE_CLOSE"
+   }
+  },
+  "atr": {
+   "funcao": "iATR",
+   "params": {
+    "ma_period": 14
+   }
+  }
+ },
+ "entrada": {
+  "compra": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "cruza_acima",
+     "esquerda": {
+      "tipo": "preco",
+      "campo": "close",
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "canal",
+      "linha": 1,
+      "shift": 1
+     }
+    }
+   ]
+  },
+  "venda": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "cruza_abaixo",
+     "esquerda": {
+      "tipo": "preco",
+      "campo": "close",
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "canal",
+      "linha": 2,
+      "shift": 1
+     }
+    }
+   ]
+  }
+ },
+ "saida": {
+  "stop": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 1.5
+  },
+  "alvo": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 3.0
+  },
+  "trailing": {
+   "ligado": true,
+   "distancia": {
+    "tipo": "atr",
+    "indicador": "atr",
+    "multiplicador": 1.5
+   },
+   "iniciar_em": {
+    "tipo": "atr",
+    "indicador": "atr",
+    "multiplicador": 1.0
+   }
+  },
+  "tempo_maximo_horas": 24
+ },
+ "gestao": {
+  "lote": {
+   "modo": "risco",
+   "risco_pct": 1.0
+  },
+  "max_posicoes": 1,
+  "max_trades_dia": 8,
+  "perda_maxima_dia_pct": 5,
+  "drawdown_maximo_pct": 20,
+  "max_perdas_seguidas": 3,
+  "pausa_apos_perdas_minutos": 120,
+  "spread_maximo_pontos": 60
+ },
+ "janela": {
+  "dias_semana": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hora_inicio": "09:00",
+  "hora_fim": "18:00",
+  "fechar_antes_fim_semana": true
+ },
+ "observacao": "Exemplo de estudo. Teste no Testador de Estrategia e na conta demo antes."
+}

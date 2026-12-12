@@ -1,0 +1,210 @@
+name: instalador
+
+# Gera o executavel unico que o Julio baixa e sobe na plataforma de venda.
+# Roda sozinho a cada tag v* e tambem a mao, pelo botao Run workflow.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versao do instalador (ex.: 1.0.1)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  # 1) compila o executor MQL5 no Windows, com o MetaEditor de verdade
+  executor:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar e instalar o MetaTrader 5
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            -OutFile mt5setup.exe -UseBasicParsing
+          Start-Process -FilePath .\mt5setup.exe -ArgumentList "/auto" -Wait
+          Start-Sleep -Seconds 20
+
+      - name: Compilar o executor
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem -Path "C:\Program Files","C:\Program Files (x86)" `
+                   -Filter metaeditor64.exe -Recurse -ErrorAction SilentlyContinue |
+                  Select-Object -First 1).FullName
+          if (-not $exe) { Write-Host "::error::MetaEditor nao encontrado"; exit 1 }
+          $raiz = Join-Path $env:RUNNER_TEMP "dados"
+          New-Item -ItemType Directory -Force -Path "$raiz\MQL5\Include","$raiz\MQL5\Experts" | Out-Null
+          Copy-Item -Recurse -Force "mql5\Include\*" "$raiz\MQL5\Include\"
+          Copy-Item -Recurse -Force "mql5\Experts\*" "$raiz\MQL5\Experts\"
+          $fonte = "$raiz\MQL5\Experts\AutoTrader\Executor.mq5"
+          $log = "$fonte.log"
+          Start-Process -FilePath $exe `
+            -ArgumentList "/compile:`"$fonte`"","/include:`"$raiz\MQL5`"","/log:`"$log`"" `
+            -Wait -NoNewWindow
+          if (Test-Path $log) {
+            $texto = Get-Content -Path $log -Encoding Unicode -Raw
+            if (-not $texto) { $texto = Get-Content -Path $log -Raw }
+            Write-Host $texto
+          }
+          $ex5 = "$raiz\MQL5\Experts\AutoTrader\Executor.ex5"
+          if (-not (Test-Path $ex5)) { Write-Host "::error::Executor.ex5 nao foi gerado"; exit 1 }
+          New-Item -ItemType Directory -Force -Path "executores" | Out-Null
+          # a versao do executor e a que o registro usa ao criar robo novo
+          $achado = Select-String -Path "app\autotrader\robos\registro.py" `
+                      -Pattern 'VERSAO_EXECUTOR_ATUAL = "(.+)"' | Select-Object -First 1
+          if (-not $achado) { Write-Host "::error::VERSAO_EXECUTOR_ATUAL nao encontrada"; exit 1 }
+          $versaoExec = $achado.Matches[0].Groups[1].Value
+          Write-Host "versao do executor: $versaoExec"
+          Copy-Item $ex5 "executores\Executor_v$versaoExec.ex5"
+          Get-ChildItem executores
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: executores
+          path: executores/*.ex5
+          if-no-files-found: error
+
+  # 2) monta o .exe e o instalador
+  instalador:
+    needs: executor
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: executores
+          path: app/autotrader/executores
+
+      - name: Descobrir a versao
+        id: v
+        shell: pwsh
+        run: |
+          $v = "${{ github.event.inputs.versao }}"
+          if (-not $v) { $v = "${{ github.ref_name }}" -replace '^v','' }
+          if (-not $v) { $v = "1.0.0" }
+          Write-Host "versao: $v"
+          "versao=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Carimbar a versao no codigo
+        shell: pwsh
+        run: |
+          $arq = "app\autotrader\__init__.py"
+          $t = Get-Content $arq -Raw
+          $t = $t -replace '__version__ = VERSAO = "[^"]*"', ('__version__ = VERSAO = "' + "${{ steps.v.outputs.versao }}" + '"')
+          Set-Content -Path $arq -Value $t -NoNewline
+          Select-String -Path $arq -Pattern 'VERSAO ='
+
+      - name: Instalar dependencias
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller==6.11.1
+
+      - name: Conferir que os testes passam antes de empacotar
+        shell: pwsh
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+
+      - name: Gerar o AutoTrader.exe
+        shell: pwsh
+        env:
+          AT_RAIZ: ${{ github.workspace }}
+        run: |
+          pyinstaller --noconfirm --clean instalador\autotrader.spec
+          if (-not (Test-Path "dist\AutoTrader.exe")) { Write-Host "::error::nao gerou o exe"; exit 1 }
+          Get-Item dist\AutoTrader.exe | Select-Object Name, Length
+
+      - name: Conferir que o exe abre
+        shell: pwsh
+        run: |
+          $saida = & "dist\AutoTrader.exe" --versao
+          Write-Host $saida
+          if ($saida -notmatch "${{ steps.v.outputs.versao }}") {
+            Write-Host "::error::o exe nao respondeu a versao esperada"
+            exit 1
+          }
+
+      - name: Montar o instalador com o Inno Setup
+        shell: pwsh
+        run: |
+          function Achar-Iscc {
+            $c = Get-ChildItem -Path "C:\Program Files (x86)","C:\Program Files" `
+                   -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue |
+                 Select-Object -First 1
+            if ($c) { return $c.FullName }
+            return $null
+          }
+          $iscc = Achar-Iscc
+          if (-not $iscc) {
+            Write-Host "Inno Setup nao achado, instalando"
+            choco install innosetup -y --no-progress
+            $iscc = Achar-Iscc
+          }
+          if (-not $iscc) { Write-Host "::error::Inno Setup nao encontrado"; exit 1 }
+          Write-Host "iscc: $iscc"
+          & $iscc "/DVersao=${{ steps.v.outputs.versao }}" "instalador\autotrader.iss"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::o Inno Setup falhou"; exit 1 }
+          Get-ChildItem dist\*.exe
+
+      - name: Impressao digital do instalador
+        id: sha
+        shell: pwsh
+        run: |
+          $arq = "dist\AutoTrader-${{ steps.v.outputs.versao }}-instalador.exe"
+          if (-not (Test-Path $arq)) { Write-Host "::error::instalador nao encontrado"; exit 1 }
+          $h = (Get-FileHash $arq -Algorithm SHA256).Hash.ToLower()
+          $tam = (Get-Item $arq).Length
+          Write-Host "sha256: $h"
+          "sha=$h" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tamanho=$tam" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          # o versao.json que o programa le para avisar de atualizacao
+          $json = @{
+            versao = "${{ steps.v.outputs.versao }}"
+            url = "https://github.com/${{ github.repository }}/releases/download/v${{ steps.v.outputs.versao }}/AutoTrader-${{ steps.v.outputs.versao }}-instalador.exe"
+            sha256 = $h
+            tamanho = $tam
+            notas = "Versao ${{ steps.v.outputs.versao }}"
+          } | ConvertTo-Json
+          Set-Content -Path "dist\versao.json" -Value $json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: |
+            dist/AutoTrader-*-instalador.exe
+            dist/versao.json
+          if-no-files-found: error
+      - name: Publicar no Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.v.outputs.versao }}"
+          $linhas = @(
+            "Instalador unico do AutoTrader $v.",
+            "",
+            "Baixe o arquivo AutoTrader-$v-instalador.exe, abra, e o programa fica instalado.",
+            "",
+            "SHA256 do instalador: ${{ steps.sha.outputs.sha }}",
+            "",
+            "O arquivo versao.json e o que o programa instalado le para avisar o cliente de",
+            "que saiu versao nova. Ele precisa ficar publicado no endereco configurado em",
+            "URL_VERSOES, em app/autotrader/__init__.py."
+          )
+          $notas = Join-Path $env:RUNNER_TEMP "notas.md"
+          Set-Content -Path $notas -Value $linhas -Encoding utf8
+          gh release create "${{ github.ref_name }}" "dist\AutoTrader-$v-instalador.exe" "dist\versao.json" --title "AutoTrader $v" --notes-file $notas --draft

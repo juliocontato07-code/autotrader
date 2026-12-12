@@ -276,6 +276,15 @@
 
     "outra-ia": function () { Telas.outraIA(); },
 
+    "usar-exemplo": async function (_v, arquivo) {
+      try {
+        const d = await API.exemplo(arquivo);
+        E.estrategiaPronta = d.estrategia;
+        E.conversaId = null;
+        Telas.pedirNome(d.estrategia.nome, (E.estado.contas || []), E.tipo);
+      } catch (e) { toast(e.message, true); }
+    },
+
     "copiar-prompt": async function () {
       try {
         const texto = await API.prompt();

@@ -48,6 +48,8 @@
     apagar: (id) => pedir(`/api/robos/${id}`, { metodo: "DELETE" }),
     estrategia: (id) => pedir(`/api/robos/${id}/estrategia`),
     prompt: () => pedir("/api/prompt", { texto: true }),
+    exemplos: () => pedir("/api/exemplos"),
+    exemplo: (arq) => pedir(`/api/exemplos/${arq}`),
     importar: (texto) => pedir("/api/importar", { metodo: "POST", corpo: { texto: texto } }),
     conversas: () => pedir("/api/conversas"),
     novaConversa: (modo) => pedir("/api/conversas", { metodo: "POST", corpo: { modo: modo } }),

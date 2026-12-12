@@ -175,3 +175,43 @@ def test_config_recusa_caminho_maluco(cli):
 def test_pagina_inicial_entrega_token(cli):
     r = cli.get("/")
     assert r.status_code in (200, 500)
+
+
+def test_exemplos_listados(cli):
+    d = cli.get("/api/exemplos").json()
+    assert d["ok"] and len(d["exemplos"]) >= 4
+    assert all(e["arquivo"].endswith(".json") for e in d["exemplos"])
+
+
+def test_exemplo_carrega_e_valida(cli):
+    lista = cli.get("/api/exemplos").json()["exemplos"]
+    for e in lista:
+        d = cli.get(f"/api/exemplos/{e['arquivo']}").json()
+        assert d["ok"], e["arquivo"]
+        from autotrader.schema import validar
+        assert validar(d["estrategia"]).ok
+
+
+def test_exemplo_nao_sai_da_pasta(cli):
+    for ruim in ["../../config.json", "indice.json", "qualquer.json", "..%2Fx.json"]:
+        assert cli.get(f"/api/exemplos/{ruim}").status_code in (404, 400)
+
+
+def test_virar_robo_a_partir_de_exemplo(cli):
+    arq = cli.get("/api/exemplos").json()["exemplos"][0]["arquivo"]
+    est = cli.get(f"/api/exemplos/{arq}").json()["estrategia"]
+    r = cli.post("/api/robos", json={"nome": "Do exemplo", "estrategia": est,
+                                     "conta_login": 1, "conta_servidor": "S",
+                                     "demo": True, "valor_alocado": 100})
+    assert r.status_code == 200 and r.json()["ok"]
+
+
+def test_passos_para_ligar(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    d = cli.get(f"/api/robos/{rid}/passos").json()
+    assert d["ok"] and any(rid in p for p in d["passos"])
+
+
+def test_instalacoes_mt5(cli):
+    d = cli.get("/api/mt5/instalacoes").json()
+    assert d["ok"] and isinstance(d["instalacoes"], list)

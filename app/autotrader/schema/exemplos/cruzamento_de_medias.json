@@ -1,0 +1,112 @@
+{
+ "schema_versao": 1,
+ "nome": "Cruzamento de medias",
+ "ativo": "EURUSD",
+ "timeframe": "H1",
+ "indicadores": {
+  "rapida": {
+   "funcao": "iMA",
+   "params": {
+    "ma_period": 9,
+    "ma_shift": 0,
+    "ma_method": "MODE_EMA",
+    "applied_price": "PRICE_CLOSE"
+   }
+  },
+  "lenta": {
+   "funcao": "iMA",
+   "params": {
+    "ma_period": 21,
+    "ma_shift": 0,
+    "ma_method": "MODE_EMA",
+    "applied_price": "PRICE_CLOSE"
+   }
+  },
+  "atr": {
+   "funcao": "iATR",
+   "params": {
+    "ma_period": 14
+   }
+  }
+ },
+ "entrada": {
+  "compra": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "cruza_acima",
+     "esquerda": {
+      "tipo": "indicador",
+      "id": "rapida",
+      "linha": 0,
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "lenta",
+      "linha": 0,
+      "shift": 1
+     }
+    }
+   ]
+  },
+  "venda": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "cruza_abaixo",
+     "esquerda": {
+      "tipo": "indicador",
+      "id": "rapida",
+      "linha": 0,
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "lenta",
+      "linha": 0,
+      "shift": 1
+     }
+    }
+   ]
+  }
+ },
+ "saida": {
+  "stop": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 2.0
+  },
+  "alvo": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 3.0
+  },
+  "tempo_maximo_horas": 72
+ },
+ "gestao": {
+  "lote": {
+   "modo": "risco",
+   "risco_pct": 1.0
+  },
+  "max_posicoes": 1,
+  "max_trades_dia": 5,
+  "perda_maxima_dia_pct": 5,
+  "drawdown_maximo_pct": 20,
+  "max_perdas_seguidas": 3,
+  "pausa_apos_perdas_minutos": 120
+ },
+ "janela": {
+  "dias_semana": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hora_inicio": "08:00",
+  "hora_fim": "20:00",
+  "fechar_antes_fim_semana": true
+ },
+ "observacao": "Exemplo de estudo. Teste no Testador de Estrategia e na conta demo antes."
+}
