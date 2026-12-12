@@ -2,24 +2,35 @@
 
 Cada item diz o que foi verificado e onde. Numeros de terceiros estao marcados como nao oficiais.
 
-## 1. IA do criador de estrategias
+## 1. IA do criador de estrategias (decisao fechada pelo Julio)
 
-**Nao da para embutir uma API gratuita no programa.** Todo plano gratuito e por conta, nao por usuario:
-o Groq fica em torno de 30 requisicoes por minuto e 1.000 por dia e conta por organizacao, nao por chave;
-os modelos `:free` do OpenRouter ficam em 20 por minuto e 50 por dia, subindo para 1.000 por dia depois de
-comprar 10 dolares em credito. Uma chave dentro de um executavel e extraivel por qualquer usuario, e a
-cota seria compartilhada por todos os clientes. Esconder a chave exige servidor nosso, que e justamente o
-custo recorrente que o produto nao quer ter.
+Custo zero para o dono em qualquer cenario. Nenhuma chave do dono vai embutida no app: o limite do plano
+gratuito do Gemini vale por projeto, travaria com varios clientes, e no plano gratuito os dados sao usados
+pelo Google. Dois modos, so esses:
 
-**Recomendacao: IA local por padrao, mais a opcao de chave do proprio usuario.**
+**1. Padrao: Gemini pela API, plano gratuito (modelo Flash).** Cada cliente cria a propria chave no Google
+AI Studio, sem cartao, e ela fica salva no computador dele. O onboarding ensina com video e passo a passo.
+Atende bem porque a IA so preenche um JSON estruturado, sem escrever codigo, e uma conversa gasta poucas
+requisicoes.
 
-- Local: um modelo pequeno quantizado (faixa de 3 a 4 bilhoes de parametros, quantizacao Q4) roda em CPU
-  com 4 a 8 GB de RAM, sem placa de video, via llama.cpp. Custo zero, funciona offline e nao depende de
-  cota de ninguem. O modelo nao vai no instalador: baixa na primeira execucao.
-- Chave propria (BYOK): campo para Claude, ChatGPT, Gemini, Groq ou OpenRouter. Quem quer qualidade maior
-  usa a propria conta e paga a propria conta.
+**2. Modo prompt para outra IA.** O app gera um prompt pronto, o cliente cola na IA que ja usa (ChatGPT,
+Claude, Gemini web), copia o JSON da resposta e cola de volta no app, que valida e cria o robo. Serve para
+quem tem assinatura e nao quer usar a chave do Google. O prompt leva o schema completo e as regras, para
+qualquer IA devolver no formato certo.
 
-Isso so funciona bem por causa do item 2.
+Fora do escopo: chaves pagas de outros provedores (Claude, OpenAI, OpenRouter) e IA local (Ollama).
+
+**Proibido: mini navegador interno logando na conta do ChatGPT ou do Claude.** Viola os termos, pode
+bloquear a conta do cliente e quebra a cada atualizacao do site.
+
+Regras do chat:
+
+- A IA conduz com perguntas simples, publico de todas as idades, e no fim mostra um resumo da estrategia em
+  portugues claro.
+- A saida e sempre o JSON do schema de estrategia. A IA nunca gera codigo MQL5.
+- O app valida o JSON contra o schema antes de criar o robo, nos dois modos. Se a IA errar, o erro nao vira
+  operacao.
+- Botao "Enviar estrategia" finaliza; a conversa fica salva localmente.
 
 ## 2. A IA escreve JSON, nao codigo
 
