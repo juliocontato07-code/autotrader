@@ -10,6 +10,7 @@
 #property strict
 
 #include <AutoTrader/Json.mqh>
+#include <AutoTrader/Estrategia.mqh>
 
 //+------------------------------------------------------------------+
 int OnInit(void)
@@ -98,6 +99,16 @@ int OnInit(void)
          delete r2;
         }
      }
+
+   //--- modulo da estrategia: recusa JSON que nao e estrategia valida
+   CEstrategia est;
+   if(est.Carregar("{\"schema_versao\":2}"))
+     { Print("aceitou schema de outra versao"); falhas++; }
+   if(est.Carregar("{\"schema_versao\":1,\"nome\":\"x\",\"ativo\":\"EURUSD\",\"timeframe\":\"H1\"}"))
+     { Print("aceitou estrategia sem entrada"); falhas++; }
+   if(est.Carregar("nao e json"))
+     { Print("aceitou texto que nao e JSON"); falhas++; }
+   est.Liberar();
 
    if(falhas > 0)
      {
