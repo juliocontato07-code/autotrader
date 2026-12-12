@@ -57,19 +57,21 @@ jobs:
           $raiz = Join-Path $env:RUNNER_TEMP "dados"
           New-Item -ItemType Directory -Force -Path "$raiz\MQL5\Include","$raiz\MQL5\Experts" | Out-Null
 
-          # A biblioteca padrao (Trade\Trade.mqh, Object.mqh, ...) vem com o terminal, nao com o
-          # nosso repositorio. Sem ela o #include <Trade\Trade.mqh> do Executor nao compila.
+          # A biblioteca padrao do MQL5 (Trade\Trade.mqh e companhia) e criada pelo terminal na
+          # primeira vez que ele abre, e o runner nunca abre o terminal: aqui ela nao existe.
+          # Por isso o nosso codigo nao usa nenhum arquivo dela (ver Include/AutoTrader/Ordens.mqh).
+          # Se um dia aparecer, copiamos, para um include novo nao quebrar de surpresa.
           $padrao = (Get-ChildItem -Path "C:\Program Files","C:\Program Files (x86)","$env:APPDATA\MetaQuotes\Terminal" `
                       -Filter "Trade.mqh" -Recurse -ErrorAction SilentlyContinue |
                      Where-Object { $_.FullName -like "*\Include\Trade\Trade.mqh" } |
                      Select-Object -First 1)
-          if (-not $padrao) {
-            Write-Host "::error::biblioteca padrao MQL5 (Include\Trade\Trade.mqh) nao encontrada."
-            exit 1
+          if ($padrao) {
+            $incPadrao = Split-Path (Split-Path $padrao.FullName -Parent) -Parent
+            Write-Host "Biblioteca padrao encontrada em $incPadrao"
+            Copy-Item -Recurse -Force "$incPadrao\*" "$raiz\MQL5\Include\"
+          } else {
+            Write-Host "Biblioteca padrao do MQL5 nao esta nesta maquina; seguindo sem ela."
           }
-          $incPadrao = Split-Path (Split-Path $padrao.FullName -Parent) -Parent
-          Write-Host "Biblioteca padrao: $incPadrao"
-          Copy-Item -Recurse -Force "$incPadrao\*" "$raiz\MQL5\Include\"
 
           # os nossos por cima
           Copy-Item -Recurse -Force "mql5\Include\*"  "$raiz\MQL5\Include\"

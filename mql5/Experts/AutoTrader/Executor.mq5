@@ -21,7 +21,7 @@
 #property description "Operador oficial do AutoTrader. Le a estrategia de um arquivo JSON."
 #property strict
 
-#include <Trade/Trade.mqh>
+#include <AutoTrader/Ordens.mqh>
 #include <AutoTrader/Json.mqh>
 #include <AutoTrader/Estrategia.mqh>
 #include <AutoTrader/Gestao.mqh>
@@ -34,7 +34,7 @@ input int    InpDesvioPts   = 20;     // Desvio maximo aceito no preco, em ponto
 input bool   InpVerboso     = false;  // Escrever cada decisao no Diario
 
 //--- estado
-CTrade        trade;
+COrdens       trade;
 CEstrategia   estrategia;
 CGestao       gestao;
 
@@ -163,10 +163,7 @@ int OnInit(void)
       return(INIT_FAILED);
      }
 
-   trade.SetExpertMagicNumber((ulong)g_magic);
-   trade.SetDeviationInPoints((ulong)MathMax(1, InpDesvioPts));
-   trade.SetTypeFillingBySymbol(_Symbol);
-   trade.LogLevel(LOG_LEVEL_ERRORS);
+   trade.Configurar((ulong)g_magic, InpDesvioPts, _Symbol);
 
    CJson *raiz = estrategia.Raiz();
    gestao.Configurar(_Symbol, g_magic, g_alocado, raiz.No("gestao"), raiz.No("janela"));
@@ -251,10 +248,10 @@ void FecharPosicoesDoRobo(const string motivo)
          continue;
       if(PositionGetString(POSITION_SYMBOL) != _Symbol)
          continue;
-      if(!trade.PositionClose(t))
+      if(!trade.FecharPosicao(t))
          Registrar("nao consegui fechar " + IntegerToString((long)t) + ": "
-                   + IntegerToString(trade.ResultRetcode()) + " "
-                   + trade.ResultRetcodeDescription());
+                   + IntegerToString(trade.Retcode()) + " "
+                   + trade.RetcodeTexto());
       else
          Registrar("fechei " + IntegerToString((long)t) + " (" + motivo + ")");
      }
@@ -295,7 +292,7 @@ void CuidarDasPosicoes(const bool vela_nova)
       //--- tempo maximo na posicao
       if(horas_max > 0 && TimeCurrent() >= desde + (datetime)(horas_max * 3600))
         {
-         if(trade.PositionClose(t))
+         if(trade.FecharPosicao(t))
             Registrar("fechei por tempo maximo na posicao");
          continue;
         }
@@ -306,7 +303,7 @@ void CuidarDasPosicoes(const bool vela_nova)
          bool sair = false;
          if(estrategia.SinalSaida(lado, sair) == AT_OK && sair)
            {
-            if(trade.PositionClose(t))
+            if(trade.FecharPosicao(t))
                Registrar("fechei pela regra de saida da estrategia");
             continue;
            }
@@ -366,9 +363,9 @@ void CuidarDasPosicoes(const bool vela_nova)
          AjustarStops(lado, abertura, ajustado, tp_ajustado);
          //--- nunca afrouxa
          bool melhora = compra ? (sl == 0.0 || ajustado > sl) : (sl == 0.0 || ajustado < sl);
-         if(melhora && !trade.PositionModify(t, ajustado, tp))
+         if(melhora && !trade.ModificarPosicao(t, ajustado, tp))
             RegistrarSeVerboso("nao consegui mover o stop: "
-                               + IntegerToString(trade.ResultRetcode()));
+                               + IntegerToString(trade.Retcode()));
         }
      }
   }
@@ -422,11 +419,10 @@ void TentarEntrar(void)
       AjustarStops(lado, preco, sl, tp);
 
       string comentario = StringSubstr("AT " + g_robo_id, 0, 31);
-      bool ok = (lado > 0) ? trade.Buy(lote, _Symbol, preco, sl, tp, comentario)
-                : trade.Sell(lote, _Symbol, preco, sl, tp, comentario);
+      bool ok = trade.Abrir(lado, lote, sl, tp, comentario);
       if(!ok)
-         Registrar("ordem recusada: " + IntegerToString(trade.ResultRetcode()) + " "
-                   + trade.ResultRetcodeDescription());
+         Registrar("ordem recusada: " + IntegerToString(trade.Retcode()) + " "
+                   + trade.RetcodeTexto());
       else
          Registrar((lado > 0 ? "comprei " : "vendi ") + DoubleToString(lote, 2)
                    + " stop " + DoubleToString(sl, _Digits) + " alvo " + DoubleToString(tp, _Digits));

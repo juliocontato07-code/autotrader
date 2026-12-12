@@ -13,6 +13,7 @@
 #include <AutoTrader/Estrategia.mqh>
 #include <AutoTrader/Gestao.mqh>
 #include <AutoTrader/Ponte.mqh>
+#include <AutoTrader/Ordens.mqh>
 
 //+------------------------------------------------------------------+
 int OnInit(void)
@@ -120,12 +121,26 @@ int OnInit(void)
    if(ATCaminhoRobo("r1", "status.json") != "AutoTrader\\robos\\r1\\status.json")
      { Print("caminho do robo: ", ATCaminhoRobo("r1", "status.json")); falhas++; }
 
+   //--- envio de ordens: nao manda nada, so confere a escolha de preenchimento e os textos
+   COrdens ord;
+   ord.Configurar(123456, 10, _Symbol);
+   ENUM_ORDER_TYPE_FILLING f = ord.Filling();
+   if(f != ORDER_FILLING_FOK && f != ORDER_FILLING_IOC && f != ORDER_FILLING_RETURN)
+     { Print("preenchimento invalido: ", EnumToString(f)); falhas++; }
+   if(ord.Retcode() != 0) { Print("retcode nao comeca em zero"); falhas++; }
+   if(ord.RetcodeTexto() != "sem resposta do servidor")
+     { Print("texto de retcode zero: ", ord.RetcodeTexto()); falhas++; }
+   if(!ord.FecharPosicao(0) && ord.Retcode() != TRADE_RETCODE_POSITION_CLOSED)
+     { Print("fechar ticket inexistente devia dar POSITION_CLOSED"); falhas++; }
+   if(!ord.ModificarPosicao(0, 0.0, 0.0) && ord.Retcode() != TRADE_RETCODE_POSITION_CLOSED)
+     { Print("modificar ticket inexistente devia dar POSITION_CLOSED"); falhas++; }
+
    if(falhas > 0)
      {
       Print("CANARIO: ", falhas, " falha(s)");
       return(INIT_FAILED);
      }
-   Print("CANARIO: leitor de JSON ok");
+   Print("CANARIO: ok");
    return(INIT_SUCCEEDED);
   }
 //+------------------------------------------------------------------+
