@@ -65,6 +65,28 @@ def _sem_virgula_sobrando(texto: str) -> str:
     return re.sub(r",(\s*[}\]])", r"\1", texto)
 
 
+# Varias IAs embrulham a resposta, tipo {"estrategia": {...}} ou {"strategy": {...}}.
+# O schema recusa campo que nao conhece, e o cliente levaria um erro sem sentido. Aqui a
+# gente desembrulha antes, e avisa que desembrulhou.
+MARCAS = {"schema_versao", "nome", "entrada", "saida", "gestao", "indicadores"}
+
+
+def _desembrulhar(d: dict) -> tuple[dict, str]:
+    for _ in range(3):
+        if MARCAS & set(d):
+            return d, ""
+        if len(d) != 1:
+            return d, ""
+        chave, dentro = next(iter(d.items()))
+        if not isinstance(dentro, dict):
+            return d, ""
+        d = dentro
+        if MARCAS & set(d):
+            return d, (f'a IA embrulhou a estrategia dentro de "{chave}"; '
+                       "foi desembrulhada na importacao.")
+    return d, ""
+
+
 def extrair(texto: str) -> tuple[dict | None, str]:
     """Devolve (estrategia, aviso) ou (None, motivo de nao ter achado JSON)."""
     if not isinstance(texto, str) or not texto.strip():
@@ -83,10 +105,12 @@ def extrair(texto: str) -> tuple[dict | None, str]:
             except json.JSONDecodeError:
                 continue
             if isinstance(d, dict):
-                return d, "a IA deixou uma virgula sobrando no JSON; foi corrigido na importacao."
+                d, extra = _desembrulhar(d)
+                aviso = "a IA deixou uma virgula sobrando no JSON; foi corrigido na importacao."
+                return d, (aviso + " " + extra if extra else aviso)
             continue
         if isinstance(d, dict):
-            return d, ""
+            return _desembrulhar(d)
     if erro:
         return None, erro
     return None, ("nao achei um JSON nesse texto. Copie a resposta da IA inteira, "
