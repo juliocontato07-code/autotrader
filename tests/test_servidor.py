@@ -16,7 +16,8 @@ def cli(tmp_path, monkeypatch):
     monkeypatch.setenv("AUTOTRADER_APPDATA", str(tmp_path / "appdata"))
     from autotrader.web.servidor import criar_app
     app = criar_app(Registro(), token=TOKEN)
-    c = TestClient(app)
+    # base_url com 127.0.0.1 porque o painel confere o cabecalho Host (truque do DNS)
+    c = TestClient(app, base_url="http://127.0.0.1")
     c.headers.update({"x-token": TOKEN})
     return c
 
@@ -215,3 +216,38 @@ def test_passos_para_ligar(cli):
 def test_instalacoes_mt5(cli):
     d = cli.get("/api/mt5/instalacoes").json()
     assert d["ok"] and isinstance(d["instalacoes"], list)
+
+
+# ------------------------------------------- so atende por 127.0.0.1 (truque do DNS)
+
+def test_recusa_pedido_com_outro_nome_de_host(cli):
+    # um site qualquer aponta o dominio dele para 127.0.0.1 e tenta falar com o painel.
+    # A conexao chega mesmo de 127.0.0.1, entao olhar so de onde veio nao basta.
+    r = cli.get("/api/estado", headers={"host": "site-do-golpe.com"})
+    assert r.status_code == 403
+    assert "127.0.0.1" in r.json()["erro"]
+
+
+def test_recusa_a_propria_pagina_com_outro_nome_de_host(cli):
+    # e o pedido mais perigoso: a pagina traz o token dentro dela
+    r = cli.get("/", headers={"host": "site-do-golpe.com"})
+    assert r.status_code == 403
+
+
+def test_recusa_sem_cabecalho_host(cli):
+    r = cli.get("/api/estado", headers={"host": ""})
+    assert r.status_code == 403
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "127.0.0.1:8777", "localhost",
+                                  "localhost:51234", "[::1]:8777"])
+def test_aceita_os_nomes_locais(cli, host):
+    r = cli.get("/api/estado", headers={"host": host})
+    assert r.status_code == 200
+
+
+def test_o_token_nao_aparece_fora_da_pagina(cli):
+    # a pagina entrega o token; qualquer outro lugar nao pode entregar
+    assert TOKEN in cli.get("/").text
+    for caminho in ("/api/estado", "/api/config", "/api/indicadores"):
+        assert TOKEN not in cli.get(caminho).text

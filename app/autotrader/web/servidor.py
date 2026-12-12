@@ -30,6 +30,20 @@ from ..schema import CATALOGO
 ESTATICO = Path(__file__).parent / "estatico"
 TOKEN = secrets.token_urlsafe(24)      # trava simples: so quem abriu o programa tem este token
 
+# Nomes pelos quais o painel aceita ser chamado. Conferir o cabecalho Host, e nao so de onde a
+# conexao veio, e o que barra o truque do DNS: um site qualquer aponta o proprio dominio para
+# 127.0.0.1, e dai o navegador trata a pagina dele como se fosse a nossa e entrega o token a ele.
+# Com a conferencia abaixo, pedido que chega com outro nome e recusado antes de qualquer coisa.
+HOSTS_LOCAIS = {"127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0"}
+
+
+def _host_local(cabecalho: str | None) -> bool:
+    h = (cabecalho or "").strip().lower()
+    if not h:
+        return False
+    nome = h.split("]")[0] + "]" if h.startswith("[") else h.split(":")[0]
+    return nome in HOSTS_LOCAIS
+
 
 def _erro(ex: Exception, codigo: int = 400) -> JSONResponse:
     return JSONResponse({"ok": False, "erro": str(ex)}, status_code=codigo)
@@ -75,6 +89,9 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
         cliente = request.client.host if request.client else ""
         if cliente not in ("127.0.0.1", "::1", "localhost", "testclient"):
             return JSONResponse({"ok": False, "erro": "acesso so pela propria maquina."},
+                                status_code=403)
+        if not _host_local(request.headers.get("host")):
+            return JSONResponse({"ok": False, "erro": "o painel so atende por 127.0.0.1."},
                                 status_code=403)
         if request.url.path.startswith("/api/"):
             enviado = request.headers.get("x-token") or request.query_params.get("token")
