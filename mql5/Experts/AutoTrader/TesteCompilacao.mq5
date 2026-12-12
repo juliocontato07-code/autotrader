@@ -11,6 +11,8 @@
 
 #include <AutoTrader/Json.mqh>
 #include <AutoTrader/Estrategia.mqh>
+#include <AutoTrader/Gestao.mqh>
+#include <AutoTrader/Ponte.mqh>
 
 //+------------------------------------------------------------------+
 int OnInit(void)
@@ -109,6 +111,14 @@ int OnInit(void)
    if(est.Carregar("nao e json"))
      { Print("aceitou texto que nao e JSON"); falhas++; }
    est.Liberar();
+
+   //--- gestao e ponte: so compilacao e escape de JSON
+   CGestao g;
+   g.Configurar("EURUSD", 123456, 100.0, NULL, NULL);
+   if(ATTextoBloqueio(AT_BL_DRAWDOWN) == "") { Print("texto de bloqueio vazio"); falhas++; }
+   if(ATJsonTexto("a\"b\\c") != "a\\\"b\\\\c") { Print("escape de JSON: ", ATJsonTexto("a\"b\\c")); falhas++; }
+   if(ATCaminhoRobo("r1", "status.json") != "AutoTrader\\robos\\r1\\status.json")
+     { Print("caminho do robo: ", ATCaminhoRobo("r1", "status.json")); falhas++; }
 
    if(falhas > 0)
      {
