@@ -306,10 +306,10 @@
         E.estrategiaPronta = d.estrategia;
         let html = `<div class="ok-caixa">Estrategia conferida: "${Telas.esc(d.estrategia.nome)}" em ${Telas.esc(d.estrategia.ativo)} ${Telas.esc(d.estrategia.timeframe)}.</div>`;
         if (d.avisos && d.avisos.length) {
-          html += `<div class="erro-caixa">Avisos:<ul>${d.avisos.map(a => `<li>${Telas.esc(a.mensagem)}</li>`).join("")}</ul></div>`;
+          html += `<div class="aviso-caixa">Avisos:<ul>${d.avisos.map(a => `<li>${Telas.esc(a.mensagem)}</li>`).join("")}</ul></div>`;
         }
         alvo.innerHTML = html;
-        Telas.pedirNome(d.estrategia.nome, (E.estado.contas || []), E.tipo);
+        Telas.pedirNome(d.estrategia.nome, (E.estado.contas || []), E.tipo, d.avisos);
       } catch (e) {
         alvo.innerHTML = Telas.erroCaixa(e.message, (e.dados || {}).erros);
       }
@@ -406,7 +406,7 @@
           if (d.ok) {
             E.estrategiaPronta = d.estrategia;
             alvo.innerHTML = `<div class="ok-caixa">Estrategia conferida: "${Telas.esc(d.estrategia.nome)}".</div>`;
-            Telas.pedirNome(d.estrategia.nome, (E.estado.contas || []), E.tipo);
+            Telas.pedirNome(d.estrategia.nome, (E.estado.contas || []), E.tipo, d.avisos);
             return;
           }
           if (i === falas.length - 1) var primeiroErro = d;

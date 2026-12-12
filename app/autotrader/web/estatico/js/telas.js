@@ -111,11 +111,17 @@
   }
 
   // ---------------------------------------------------------------- nome e valor
-  function pedirNome(estrategiaNome, contas, tipo) {
+  function pedirNome(estrategiaNome, contas, tipo, avisos) {
     const lista = contas.filter(c => (tipo === "demo") === !!c.demo);
+    // avisos da importacao: o cliente merece saber se o texto dele precisou de conserto
+    const recado = (avisos && avisos.length)
+      ? `<div class="aviso-caixa">A importacao ajustou o texto:<ul>${avisos.map(
+          a => `<li>${esc(a.mensagem || a)}</li>`).join("")}</ul></div>`
+      : "";
     abrir(`
       <h3>Novo robo</h3>
       <p class="sub">Estrategia "${esc(estrategiaNome)}". Da um nome ao robo e diz com quanto ele trabalha.</p>
+      ${recado}
       <label class="campo"><span>Nome do robo</span>
         <input type="text" id="novo-nome" maxlength="40" placeholder="${esc(estrategiaNome)}" value="${esc(estrategiaNome)}"></label>
       <label class="campo"><span>Conta</span>
