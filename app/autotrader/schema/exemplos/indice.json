@@ -1,0 +1,36 @@
+{
+ "exemplos": [
+  {
+   "arquivo": "cruzamento_de_medias.json",
+   "titulo": "Cruzamento de medias com stop pela volatilidade",
+   "resumo": "Entra quando a media rapida cruza a lenta e mede stop e alvo pelo ATR. O modelo de seguir tendencia mais conhecido que existe.",
+   "nome": "Cruzamento de medias",
+   "ativo": "EURUSD",
+   "timeframe": "H1"
+  },
+  {
+   "arquivo": "rsi_exaustao.json",
+   "titulo": "RSI na exaustao, a favor da tendencia longa",
+   "resumo": "Compra quando o RSI cai muito mas o preco segue acima da media de 200, e vende no espelho disso. Volta a media, com filtro de tendencia.",
+   "nome": "RSI na exaustao",
+   "ativo": "EURUSD",
+   "timeframe": "H1"
+  },
+  {
+   "arquivo": "rompimento_de_canal.json",
+   "titulo": "Rompimento de canal",
+   "resumo": "Entra quando o preco passa da maxima ou da minima do canal, usando as bandas de Bollinger como medida do canal.",
+   "nome": "Rompimento de canal",
+   "ativo": "XAUUSD",
+   "timeframe": "M15"
+  },
+  {
+   "arquivo": "macd_com_filtro.json",
+   "titulo": "MACD com filtro de tendencia",
+   "resumo": "So compra quando o MACD vira para cima e o preco esta acima da media de 200; vende no espelho.",
+   "nome": "MACD com filtro",
+   "ativo": "US30",
+   "timeframe": "H1"
+  }
+ ]
+}

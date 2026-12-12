@@ -1,0 +1,172 @@
+{
+ "schema_versao": 1,
+ "nome": "RSI na exaustao",
+ "ativo": "EURUSD",
+ "timeframe": "H1",
+ "indicadores": {
+  "rsi": {
+   "funcao": "iRSI",
+   "params": {
+    "ma_period": 2,
+    "applied_price": "PRICE_CLOSE"
+   }
+  },
+  "tendencia": {
+   "funcao": "iMA",
+   "params": {
+    "ma_period": 200,
+    "ma_shift": 0,
+    "ma_method": "MODE_EMA",
+    "applied_price": "PRICE_CLOSE"
+   }
+  },
+  "atr": {
+   "funcao": "iATR",
+   "params": {
+    "ma_period": 14
+   }
+  }
+ },
+ "entrada": {
+  "compra": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "menor",
+     "esquerda": {
+      "tipo": "indicador",
+      "id": "rsi",
+      "linha": 0,
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "numero",
+      "valor": 10
+     }
+    },
+    {
+     "operador": "maior",
+     "esquerda": {
+      "tipo": "preco",
+      "campo": "close",
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "tendencia",
+      "linha": 0,
+      "shift": 1
+     }
+    }
+   ]
+  },
+  "venda": {
+   "juncao": "todas",
+   "condicoes": [
+    {
+     "operador": "maior",
+     "esquerda": {
+      "tipo": "indicador",
+      "id": "rsi",
+      "linha": 0,
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "numero",
+      "valor": 90
+     }
+    },
+    {
+     "operador": "menor",
+     "esquerda": {
+      "tipo": "preco",
+      "campo": "close",
+      "shift": 1
+     },
+     "direita": {
+      "tipo": "indicador",
+      "id": "tendencia",
+      "linha": 0,
+      "shift": 1
+     }
+    }
+   ]
+  }
+ },
+ "saida": {
+  "stop": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 2.5
+  },
+  "alvo": {
+   "tipo": "atr",
+   "indicador": "atr",
+   "multiplicador": 2.0
+  },
+  "por_logica": {
+   "compra": {
+    "juncao": "qualquer",
+    "condicoes": [
+     {
+      "operador": "maior",
+      "esquerda": {
+       "tipo": "indicador",
+       "id": "rsi",
+       "linha": 0,
+       "shift": 1
+      },
+      "direita": {
+       "tipo": "numero",
+       "valor": 60
+      }
+     }
+    ]
+   },
+   "venda": {
+    "juncao": "qualquer",
+    "condicoes": [
+     {
+      "operador": "menor",
+      "esquerda": {
+       "tipo": "indicador",
+       "id": "rsi",
+       "linha": 0,
+       "shift": 1
+      },
+      "direita": {
+       "tipo": "numero",
+       "valor": 40
+      }
+     }
+    ]
+   }
+  },
+  "tempo_maximo_horas": 48
+ },
+ "gestao": {
+  "lote": {
+   "modo": "risco",
+   "risco_pct": 1.0
+  },
+  "max_posicoes": 1,
+  "max_trades_dia": 3,
+  "perda_maxima_dia_pct": 5,
+  "drawdown_maximo_pct": 20,
+  "max_perdas_seguidas": 3,
+  "pausa_apos_perdas_minutos": 120
+ },
+ "janela": {
+  "dias_semana": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hora_inicio": "08:00",
+  "hora_fim": "20:00",
+  "fechar_antes_fim_semana": true
+ },
+ "observacao": "Exemplo de estudo. Teste no Testador de Estrategia e na conta demo antes."
+}

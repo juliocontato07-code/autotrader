@@ -1,0 +1,1494 @@
+{
+ "_leiame": "Catalogo gerado por ferramentas/gerar_catalogo.py a partir das assinaturas oficiais em ferramentas/dados_mql5/. Nao editar a mao. 'sugerido' e valor de partida escolhido por nos, nao o padrao do MetaTrader 5.",
+ "fonte": "https://www.mql5.com/en/docs/indicators",
+ "enums": {
+  "ENUM_MA_METHOD": {
+   "MODE_SMA": 0,
+   "MODE_EMA": 1,
+   "MODE_SMMA": 2,
+   "MODE_LWMA": 3
+  },
+  "ENUM_APPLIED_PRICE": {
+   "PRICE_CLOSE": 1,
+   "PRICE_OPEN": 2,
+   "PRICE_HIGH": 3,
+   "PRICE_LOW": 4,
+   "PRICE_MEDIAN": 5,
+   "PRICE_TYPICAL": 6,
+   "PRICE_WEIGHTED": 7
+  },
+  "ENUM_APPLIED_VOLUME": {
+   "VOLUME_TICK": 0,
+   "VOLUME_REAL": 1
+  },
+  "ENUM_STO_PRICE": {
+   "STO_LOWHIGH": 0,
+   "STO_CLOSECLOSE": 1
+  }
+ },
+ "timeframes": [
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M10",
+  "M12",
+  "M15",
+  "M20",
+  "M30",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H6",
+  "H8",
+  "H12",
+  "D1",
+  "W1",
+  "MN1"
+ ],
+ "indicadores": {
+  "iAC": {
+   "nome": "Accelerator Oscillator",
+   "grupo": "bill_williams",
+   "slug_doc": "iac",
+   "parametros": [],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iAD": {
+   "nome": "Acumulacao/Distribuicao",
+   "grupo": "volumes",
+   "slug_doc": "iad",
+   "parametros": [
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iADX": {
+   "nome": "Average Directional Index",
+   "grupo": "tendencia",
+   "slug_doc": "iadx",
+   "parametros": [
+    {
+     "nome": "adx_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "MAIN_LINE",
+     "nome": "principal"
+    },
+    {
+     "indice": 1,
+     "constante": "PLUSDI_LINE",
+     "nome": "+DI"
+    },
+    {
+     "indice": 2,
+     "constante": "MINUSDI_LINE",
+     "nome": "-DI"
+    }
+   ]
+  },
+  "iADXWilder": {
+   "nome": "ADX de Welles Wilder",
+   "grupo": "tendencia",
+   "slug_doc": "iadxwilder",
+   "parametros": [
+    {
+     "nome": "adx_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "MAIN_LINE",
+     "nome": "principal"
+    },
+    {
+     "indice": 1,
+     "constante": "PLUSDI_LINE",
+     "nome": "+DI"
+    },
+    {
+     "indice": 2,
+     "constante": "MINUSDI_LINE",
+     "nome": "-DI"
+    }
+   ]
+  },
+  "iAMA": {
+   "nome": "Media Movel Adaptativa",
+   "grupo": "tendencia",
+   "slug_doc": "iama",
+   "parametros": [
+    {
+     "nome": "ama_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 9
+    },
+    {
+     "nome": "fast_ma_period",
+     "tipo": "int",
+     "rotulo": "periodo rapido",
+     "sugerido": 2
+    },
+    {
+     "nome": "slow_ma_period",
+     "tipo": "int",
+     "rotulo": "periodo lento",
+     "sugerido": 30
+    },
+    {
+     "nome": "ama_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iAO": {
+   "nome": "Awesome Oscillator",
+   "grupo": "bill_williams",
+   "slug_doc": "iao",
+   "parametros": [],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iATR": {
+   "nome": "Average True Range",
+   "grupo": "osciladores",
+   "slug_doc": "iatr",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iAlligator": {
+   "nome": "Alligator",
+   "grupo": "bill_williams",
+   "slug_doc": "ialligator",
+   "parametros": [
+    {
+     "nome": "jaw_period",
+     "tipo": "int",
+     "rotulo": "periodo do maxilar",
+     "sugerido": 13
+    },
+    {
+     "nome": "jaw_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento do maxilar",
+     "sugerido": 8
+    },
+    {
+     "nome": "teeth_period",
+     "tipo": "int",
+     "rotulo": "periodo dos dentes",
+     "sugerido": 8
+    },
+    {
+     "nome": "teeth_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento dos dentes",
+     "sugerido": 5
+    },
+    {
+     "nome": "lips_period",
+     "tipo": "int",
+     "rotulo": "periodo dos labios",
+     "sugerido": 5
+    },
+    {
+     "nome": "lips_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento dos labios",
+     "sugerido": 3
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMMA"
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_MEDIAN"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "GATORJAW_LINE",
+     "nome": "maxilar"
+    },
+    {
+     "indice": 1,
+     "constante": "GATORTEETH_LINE",
+     "nome": "dentes"
+    },
+    {
+     "indice": 2,
+     "constante": "GATORLIPS_LINE",
+     "nome": "labios"
+    }
+   ]
+  },
+  "iBWMFI": {
+   "nome": "Indice de Facilitacao de Mercado",
+   "grupo": "bill_williams",
+   "slug_doc": "ibwmfi",
+   "parametros": [
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iBands": {
+   "nome": "Bandas de Bollinger",
+   "grupo": "tendencia",
+   "slug_doc": "ibands",
+   "parametros": [
+    {
+     "nome": "bands_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 20
+    },
+    {
+     "nome": "bands_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "deviation",
+     "tipo": "double",
+     "rotulo": "desvio",
+     "sugerido": 2.0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "BASE_LINE",
+     "nome": "media"
+    },
+    {
+     "indice": 1,
+     "constante": "UPPER_BAND",
+     "nome": "banda superior"
+    },
+    {
+     "indice": 2,
+     "constante": "LOWER_BAND",
+     "nome": "banda inferior"
+    }
+   ]
+  },
+  "iBearsPower": {
+   "nome": "Bears Power",
+   "grupo": "osciladores",
+   "slug_doc": "ibearspower",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 13
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iBullsPower": {
+   "nome": "Bulls Power",
+   "grupo": "osciladores",
+   "slug_doc": "ibullspower",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 13
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iCCI": {
+   "nome": "Commodity Channel Index",
+   "grupo": "osciladores",
+   "slug_doc": "icci",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iChaikin": {
+   "nome": "Oscilador de Chaikin",
+   "grupo": "osciladores",
+   "slug_doc": "ichaikin",
+   "parametros": [
+    {
+     "nome": "fast_ma_period",
+     "tipo": "int",
+     "rotulo": "periodo rapido",
+     "sugerido": 3
+    },
+    {
+     "nome": "slow_ma_period",
+     "tipo": "int",
+     "rotulo": "periodo lento",
+     "sugerido": 10
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iDEMA": {
+   "nome": "Media Movel Exponencial Dupla",
+   "grupo": "tendencia",
+   "slug_doc": "idema",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iDeMarker": {
+   "nome": "DeMarker",
+   "grupo": "osciladores",
+   "slug_doc": "idemarker",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iEnvelopes": {
+   "nome": "Envelopes",
+   "grupo": "tendencia",
+   "slug_doc": "ienvelopes",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    },
+    {
+     "nome": "deviation",
+     "tipo": "double",
+     "rotulo": "desvio",
+     "sugerido": 0.1
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "UPPER_LINE",
+     "nome": "superior"
+    },
+    {
+     "indice": 1,
+     "constante": "LOWER_LINE",
+     "nome": "inferior"
+    }
+   ]
+  },
+  "iForce": {
+   "nome": "Force Index",
+   "grupo": "osciladores",
+   "slug_doc": "iforce",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 13
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iFrAMA": {
+   "nome": "Media Movel Adaptativa Fractal",
+   "grupo": "tendencia",
+   "slug_doc": "iframa",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iFractals": {
+   "nome": "Fractais",
+   "grupo": "bill_williams",
+   "slug_doc": "ifractals",
+   "parametros": [],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "UPPER_LINE",
+     "nome": "fractal de cima"
+    },
+    {
+     "indice": 1,
+     "constante": "LOWER_LINE",
+     "nome": "fractal de baixo"
+    }
+   ]
+  },
+  "iGator": {
+   "nome": "Gator Oscillator",
+   "grupo": "bill_williams",
+   "slug_doc": "igator",
+   "parametros": [
+    {
+     "nome": "jaw_period",
+     "tipo": "int",
+     "rotulo": "periodo do maxilar",
+     "sugerido": 13
+    },
+    {
+     "nome": "jaw_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento do maxilar",
+     "sugerido": 8
+    },
+    {
+     "nome": "teeth_period",
+     "tipo": "int",
+     "rotulo": "periodo dos dentes",
+     "sugerido": 8
+    },
+    {
+     "nome": "teeth_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento dos dentes",
+     "sugerido": 5
+    },
+    {
+     "nome": "lips_period",
+     "tipo": "int",
+     "rotulo": "periodo dos labios",
+     "sugerido": 5
+    },
+    {
+     "nome": "lips_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento dos labios",
+     "sugerido": 3
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMMA"
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_MEDIAN"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "UPPER_HISTOGRAM",
+     "nome": "histograma superior"
+    },
+    {
+     "indice": 2,
+     "constante": "LOWER_HISTOGRAM",
+     "nome": "histograma inferior"
+    }
+   ]
+  },
+  "iIchimoku": {
+   "nome": "Ichimoku Kinko Hyo",
+   "grupo": "tendencia",
+   "slug_doc": "iichimoku",
+   "parametros": [
+    {
+     "nome": "tenkan_sen",
+     "tipo": "int",
+     "rotulo": "tenkan-sen",
+     "sugerido": 9
+    },
+    {
+     "nome": "kijun_sen",
+     "tipo": "int",
+     "rotulo": "kijun-sen",
+     "sugerido": 26
+    },
+    {
+     "nome": "senkou_span_b",
+     "tipo": "int",
+     "rotulo": "senkou span B",
+     "sugerido": 52
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "TENKANSEN_LINE",
+     "nome": "tenkan-sen"
+    },
+    {
+     "indice": 1,
+     "constante": "KIJUNSEN_LINE",
+     "nome": "kijun-sen"
+    },
+    {
+     "indice": 2,
+     "constante": "SENKOUSPANA_LINE",
+     "nome": "senkou span A"
+    },
+    {
+     "indice": 3,
+     "constante": "SENKOUSPANB_LINE",
+     "nome": "senkou span B"
+    },
+    {
+     "indice": 4,
+     "constante": "CHIKOUSPAN_LINE",
+     "nome": "chikou span"
+    }
+   ]
+  },
+  "iMA": {
+   "nome": "Media Movel",
+   "grupo": "tendencia",
+   "slug_doc": "ima",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 20
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iMACD": {
+   "nome": "MACD",
+   "grupo": "osciladores",
+   "slug_doc": "imacd",
+   "parametros": [
+    {
+     "nome": "fast_ema_period",
+     "tipo": "int",
+     "rotulo": "periodo rapido",
+     "sugerido": 12
+    },
+    {
+     "nome": "slow_ema_period",
+     "tipo": "int",
+     "rotulo": "periodo lento",
+     "sugerido": 26
+    },
+    {
+     "nome": "signal_period",
+     "tipo": "int",
+     "rotulo": "periodo do sinal",
+     "sugerido": 9
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "MAIN_LINE",
+     "nome": "principal"
+    },
+    {
+     "indice": 1,
+     "constante": "SIGNAL_LINE",
+     "nome": "sinal"
+    }
+   ]
+  },
+  "iMFI": {
+   "nome": "Money Flow Index",
+   "grupo": "volumes",
+   "slug_doc": "imfi",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iMomentum": {
+   "nome": "Momentum",
+   "grupo": "osciladores",
+   "slug_doc": "imomentum",
+   "parametros": [
+    {
+     "nome": "mom_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iOBV": {
+   "nome": "On Balance Volume",
+   "grupo": "volumes",
+   "slug_doc": "iobv",
+   "parametros": [
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iOsMA": {
+   "nome": "OsMA (histograma do MACD)",
+   "grupo": "osciladores",
+   "slug_doc": "iosma",
+   "parametros": [
+    {
+     "nome": "fast_ema_period",
+     "tipo": "int",
+     "rotulo": "periodo rapido",
+     "sugerido": 12
+    },
+    {
+     "nome": "slow_ema_period",
+     "tipo": "int",
+     "rotulo": "periodo lento",
+     "sugerido": 26
+    },
+    {
+     "nome": "signal_period",
+     "tipo": "int",
+     "rotulo": "periodo do sinal",
+     "sugerido": 9
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iRSI": {
+   "nome": "Indice de Forca Relativa",
+   "grupo": "osciladores",
+   "slug_doc": "irsi",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iRVI": {
+   "nome": "Relative Vigor Index",
+   "grupo": "osciladores",
+   "slug_doc": "irvi",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 10
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "MAIN_LINE",
+     "nome": "principal"
+    },
+    {
+     "indice": 1,
+     "constante": "SIGNAL_LINE",
+     "nome": "sinal"
+    }
+   ]
+  },
+  "iSAR": {
+   "nome": "Parabolic SAR",
+   "grupo": "tendencia",
+   "slug_doc": "isar",
+   "parametros": [
+    {
+     "nome": "step",
+     "tipo": "double",
+     "rotulo": "passo",
+     "sugerido": 0.02
+    },
+    {
+     "nome": "maximum",
+     "tipo": "double",
+     "rotulo": "maximo",
+     "sugerido": 0.2
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iStdDev": {
+   "nome": "Desvio Padrao",
+   "grupo": "tendencia",
+   "slug_doc": "istddev",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 20
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iStochastic": {
+   "nome": "Estocastico",
+   "grupo": "osciladores",
+   "slug_doc": "istochastic",
+   "parametros": [
+    {
+     "nome": "Kperiod",
+     "tipo": "int",
+     "rotulo": "periodo %K",
+     "sugerido": 5
+    },
+    {
+     "nome": "Dperiod",
+     "tipo": "int",
+     "rotulo": "periodo %D",
+     "sugerido": 3
+    },
+    {
+     "nome": "slowing",
+     "tipo": "int",
+     "rotulo": "suavizacao",
+     "sugerido": 3
+    },
+    {
+     "nome": "ma_method",
+     "tipo": "ENUM_MA_METHOD",
+     "rotulo": "metodo de media",
+     "opcoes": [
+      "MODE_SMA",
+      "MODE_EMA",
+      "MODE_SMMA",
+      "MODE_LWMA"
+     ],
+     "sugerido": "MODE_SMA"
+    },
+    {
+     "nome": "price_field",
+     "tipo": "ENUM_STO_PRICE",
+     "rotulo": "calculo do estocastico",
+     "opcoes": [
+      "STO_LOWHIGH",
+      "STO_CLOSECLOSE"
+     ],
+     "sugerido": "STO_LOWHIGH"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": "MAIN_LINE",
+     "nome": "%K"
+    },
+    {
+     "indice": 1,
+     "constante": "SIGNAL_LINE",
+     "nome": "%D"
+    }
+   ]
+  },
+  "iTEMA": {
+   "nome": "Media Movel Exponencial Tripla",
+   "grupo": "tendencia",
+   "slug_doc": "itema",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iTriX": {
+   "nome": "TRIX",
+   "grupo": "osciladores",
+   "slug_doc": "itrix",
+   "parametros": [
+    {
+     "nome": "ma_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iVIDyA": {
+   "nome": "VIDyA",
+   "grupo": "tendencia",
+   "slug_doc": "ividya",
+   "parametros": [
+    {
+     "nome": "cmo_period",
+     "tipo": "int",
+     "rotulo": "periodo do CMO",
+     "sugerido": 9
+    },
+    {
+     "nome": "ema_period",
+     "tipo": "int",
+     "rotulo": "periodo da EMA",
+     "sugerido": 12
+    },
+    {
+     "nome": "ma_shift",
+     "tipo": "int",
+     "rotulo": "deslocamento",
+     "sugerido": 0
+    },
+    {
+     "nome": "applied_price",
+     "tipo": "ENUM_APPLIED_PRICE",
+     "rotulo": "preco aplicado",
+     "opcoes": [
+      "PRICE_CLOSE",
+      "PRICE_OPEN",
+      "PRICE_HIGH",
+      "PRICE_LOW",
+      "PRICE_MEDIAN",
+      "PRICE_TYPICAL",
+      "PRICE_WEIGHTED"
+     ],
+     "sugerido": "PRICE_CLOSE"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iVolumes": {
+   "nome": "Volumes",
+   "grupo": "volumes",
+   "slug_doc": "ivolumes",
+   "parametros": [
+    {
+     "nome": "applied_volume",
+     "tipo": "ENUM_APPLIED_VOLUME",
+     "rotulo": "volume aplicado",
+     "opcoes": [
+      "VOLUME_TICK",
+      "VOLUME_REAL"
+     ],
+     "sugerido": "VOLUME_TICK"
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  },
+  "iWPR": {
+   "nome": "Williams %R",
+   "grupo": "osciladores",
+   "slug_doc": "iwpr",
+   "parametros": [
+    {
+     "nome": "calc_period",
+     "tipo": "int",
+     "rotulo": "periodo",
+     "sugerido": 14
+    }
+   ],
+   "linhas": [
+    {
+     "indice": 0,
+     "constante": null,
+     "nome": "valor"
+    }
+   ]
+  }
+ }
+}

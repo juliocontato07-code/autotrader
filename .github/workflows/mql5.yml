@@ -1,0 +1,120 @@
+name: compilar mql5
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["mql5/**", ".github/workflows/mql5.yml", "ferramentas/gerar_mqh.py"]
+  pull_request:
+    paths: ["mql5/**", ".github/workflows/mql5.yml", "ferramentas/gerar_mqh.py"]
+  workflow_dispatch:
+
+# Compila o executor com o MetaEditor de verdade. E a unica forma de pegar erro de sintaxe MQL5:
+# nao existe MetaEditor em Linux, entao o desenvolvimento acontece sem compilador local.
+jobs:
+  compilar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar e instalar o MetaTrader 5
+        shell: pwsh
+        run: |
+          $url = "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe"
+          Write-Host "Baixando $url"
+          Invoke-WebRequest -Uri $url -OutFile mt5setup.exe -UseBasicParsing
+          Write-Host "Instalando em modo silencioso"
+          Start-Process -FilePath .\mt5setup.exe -ArgumentList "/auto" -Wait
+          Start-Sleep -Seconds 20
+
+      - name: Achar o MetaEditor
+        id: achar
+        shell: pwsh
+        run: |
+          $cands = @(
+            "C:\Program Files\MetaTrader 5\metaeditor64.exe",
+            "$env:APPDATA\MetaQuotes\Terminal\*\metaeditor64.exe"
+          )
+          $exe = $null
+          foreach ($c in $cands) {
+            $achado = Get-ChildItem -Path $c -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($achado) { $exe = $achado.FullName; break }
+          }
+          if (-not $exe) {
+            $exe = (Get-ChildItem -Path "C:\Program Files","C:\Program Files (x86)" -Filter metaeditor64.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          }
+          if (-not $exe) {
+            Write-Host "::error::MetaEditor nao encontrado depois da instalacao."
+            Get-ChildItem "C:\Program Files" -ErrorAction SilentlyContinue | Select-Object Name
+            exit 1
+          }
+          Write-Host "MetaEditor: $exe"
+          "exe=$exe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Montar a pasta de dados MQL5
+        shell: pwsh
+        run: |
+          $raiz = Join-Path $env:RUNNER_TEMP "dados"
+          New-Item -ItemType Directory -Force -Path "$raiz\MQL5\Include","$raiz\MQL5\Experts" | Out-Null
+
+          # A biblioteca padrao do MQL5 (Trade\Trade.mqh e companhia) e criada pelo terminal na
+          # primeira vez que ele abre, e o runner nunca abre o terminal: aqui ela nao existe.
+          # Por isso o nosso codigo nao usa nenhum arquivo dela (ver Include/AutoTrader/Ordens.mqh).
+          # Se um dia aparecer, copiamos, para um include novo nao quebrar de surpresa.
+          $padrao = (Get-ChildItem -Path "C:\Program Files","C:\Program Files (x86)","$env:APPDATA\MetaQuotes\Terminal" `
+                      -Filter "Trade.mqh" -Recurse -ErrorAction SilentlyContinue |
+                     Where-Object { $_.FullName -like "*\Include\Trade\Trade.mqh" } |
+                     Select-Object -First 1)
+          if ($padrao) {
+            $incPadrao = Split-Path (Split-Path $padrao.FullName -Parent) -Parent
+            Write-Host "Biblioteca padrao encontrada em $incPadrao"
+            Copy-Item -Recurse -Force "$incPadrao\*" "$raiz\MQL5\Include\"
+          } else {
+            Write-Host "Biblioteca padrao do MQL5 nao esta nesta maquina; seguindo sem ela."
+          }
+
+          # os nossos por cima
+          Copy-Item -Recurse -Force "mql5\Include\*"  "$raiz\MQL5\Include\"
+          Copy-Item -Recurse -Force "mql5\Experts\*"  "$raiz\MQL5\Experts\"
+          "RAIZ_DADOS=$raiz" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Get-ChildItem -Recurse "$raiz\MQL5\Include\AutoTrader","$raiz\MQL5\Experts" | Select-Object FullName
+
+      - name: Compilar
+        shell: pwsh
+        run: |
+          $exe = "${{ steps.achar.outputs.exe }}"
+          $raiz = $env:RAIZ_DADOS
+          $falhou = $false
+          $arquivos = Get-ChildItem -Recurse -Path "$raiz\MQL5\Experts" -Filter *.mq5
+          if (-not $arquivos) { Write-Host "::error::nenhum .mq5 para compilar"; exit 1 }
+          foreach ($a in $arquivos) {
+            $log = "$($a.FullName).log"
+            Write-Host "=== compilando $($a.Name) ==="
+            $p = Start-Process -FilePath $exe `
+                  -ArgumentList "/compile:`"$($a.FullName)`"","/include:`"$raiz\MQL5`"","/log:`"$log`"" `
+                  -Wait -PassThru -NoNewWindow
+            if (Test-Path $log) {
+              $texto = Get-Content -Path $log -Encoding Unicode -Raw
+              if (-not $texto) { $texto = Get-Content -Path $log -Raw }
+              Write-Host $texto
+              if ($texto -match "(?m)^\s*(\d+)\s+error") {
+                if ([int]$Matches[1] -gt 0) { $falhou = $true }
+              }
+              if ($texto -match ":\s*error\s") { $falhou = $true }
+            } else {
+              Write-Host "::warning::sem log para $($a.Name) (codigo $($p.ExitCode))"
+            }
+            if (-not (Test-Path ([System.IO.Path]::ChangeExtension($a.FullName, ".ex5")))) {
+              Write-Host "::error::$($a.Name) nao gerou .ex5"
+              $falhou = $true
+            }
+          }
+          if ($falhou) { exit 1 }
+
+      - name: Guardar o .ex5
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: executor-ex5
+          path: ${{ env.RAIZ_DADOS }}/MQL5/Experts/**/*.ex5
+          if-no-files-found: error

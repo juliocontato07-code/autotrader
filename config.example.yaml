@@ -1,0 +1,19 @@
+# Copie para config.yaml e ajuste. config.yaml fica fora do Git.
+conta:
+  saldo_inicial: 100.0
+  # Morte do bot: para de operar quando o patrimonio cai a esta fracao do saldo inicial.
+  morte_pct: 0.10
+
+# Especificacao dos ativos. Confira no MT5 (botao direito no ativo > Especificacao).
+# Os spreads abaixo sao valores de partida, nao medicoes: troque pelo spread real da sua corretora.
+ativos:
+  EURUSD: {ponto: 0.00001, contrato: 100000, lote_min: 0.01, lote_passo: 0.01, spread_pontos: 15, comissao_lote: 0.0}
+  GBPUSD: {ponto: 0.00001, contrato: 100000, lote_min: 0.01, lote_passo: 0.01, spread_pontos: 20, comissao_lote: 0.0}
+  GOLD:   {ponto: 0.01,    contrato: 100,    lote_min: 0.01, lote_passo: 0.01, spread_pontos: 30, comissao_lote: 0.0}
+  BTCUSD: {ponto: 0.01,    contrato: 1,      lote_min: 0.01, lote_passo: 0.01, spread_pontos: 3000, comissao_lote: 0.0}
+
+mt5:
+  # Preencha so no PC. Deixe vazio para usar o terminal ja logado.
+  login: null
+  servidor: null
+  caminho_terminal: null

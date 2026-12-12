@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoTrader</title>
+<link rel="stylesheet" href="/estatico/css/painel.css">
+</head>
+<body>
+<div id="app" class="carregando">
+
+  <header class="barra">
+    <div class="marca"><span class="logo"></span> AutoTrader</div>
+
+    <nav class="abas">
+      <div class="aba" data-tipo="demo">
+        <button class="aba-btn" data-acao="aba" data-valor="demo">Conta demo</button>
+        <select class="aba-contas" id="contas-demo" aria-label="contas demo"></select>
+      </div>
+      <div class="aba" data-tipo="real">
+        <button class="aba-btn" data-acao="aba" data-valor="real">Conta real</button>
+        <select class="aba-contas" id="contas-real" aria-label="contas reais"></select>
+      </div>
+    </nav>
+
+    <div class="barra-dir">
+      <button class="bt bt-principal" data-acao="criar-estrategia">Criar estrategia</button>
+      <button class="bt" data-acao="config" title="Configuracoes">Config</button>
+    </div>
+  </header>
+
+  <div id="semaforo" class="semaforo"></div>
+  <div id="avisos" class="avisos"></div>
+
+  <main class="miolo">
+    <section class="escritorio-area">
+      <div class="escritorio-topo">
+        <div class="placar">
+          <span class="placar-rotulo">Total dos robos</span>
+          <strong id="placar-total">—</strong>
+          <span id="placar-lucro" class="placar-lucro"></span>
+        </div>
+        <div class="placar-conta">
+          <span id="conta-atual">nenhuma conta</span>
+          <span id="conta-saldo" class="conta-saldo"></span>
+        </div>
+      </div>
+      <div class="tela-escritorio">
+        <canvas id="escritorio" width="960" height="540"></canvas>
+        <div id="dica" class="dica"></div>
+      </div>
+    </section>
+
+    <aside class="lista">
+      <h2>Robos <span id="contador" class="contador"></span></h2>
+      <div id="lista-robos" class="lista-robos"></div>
+      <p class="rodape-lista">Teste na conta demo antes de ligar na conta real.</p>
+    </aside>
+  </main>
+
+  <div id="modal" class="modal escondido" role="dialog" aria-modal="true">
+    <div class="modal-caixa">
+      <button class="modal-fechar" data-acao="fechar-modal" aria-label="fechar">&times;</button>
+      <div id="modal-corpo"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>window.AT_TOKEN = "{{TOKEN}}";</script>
+<script src="/estatico/js/api.js"></script>
+<script src="/estatico/js/sprites.js"></script>
+<script src="/estatico/js/escritorio.js"></script>
+<script src="/estatico/js/telas.js"></script>
+<script src="/estatico/js/painel.js"></script>
+</body>
+</html>
