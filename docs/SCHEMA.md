@@ -37,7 +37,10 @@ Isto e aplicado pelo executor, nao pela estrategia, e vale para todo robo.
   Nao existe estrategia sem stop e sem alvo, nem campo para desligar isso.
 - Os dois vao junto com a ordem, para ficarem no servidor da corretora. Assim valem com o app fechado, o
   MT5 fechado ou o computador desligado, e e isso que permite atualizar o app sem mexer em posicao aberta.
-- Respeita a distancia minima de stop do ativo.
+- Respeita a distancia minima de stop do ativo (`SYMBOL_TRADE_STOPS_LEVEL`). Quando a corretora
+  exige stop mais longe do que o da estrategia, o executor afasta o stop **e reduz o lote na mesma
+  proporcao**, para o risco em dinheiro continuar sendo o que o cliente definiu; se o lote minimo
+  deixar de caber nesse risco, ele nao entra, e escreve no log por que.
 - Breakeven e trailing opcionais, definidos pelo usuario. Trailing nunca afrouxa o stop. Atencao: trailing
   e stop movido pelo executor, nao existe no servidor; com o executor parado o stop para de andar e fica
   valendo o ultimo nivel enviado.
