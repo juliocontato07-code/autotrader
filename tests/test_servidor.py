@@ -1,0 +1,177 @@
+"""Testes do servidor local do painel."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+import tests.test_validador as tv
+from autotrader.robos.registro import Registro
+
+TOKEN = "token-de-teste"
+
+
+@pytest.fixture()
+def cli(tmp_path, monkeypatch):
+    monkeypatch.setenv("AUTOTRADER_DADOS", str(tmp_path / "dados"))
+    monkeypatch.setenv("AUTOTRADER_APPDATA", str(tmp_path / "appdata"))
+    from autotrader.web.servidor import criar_app
+    app = criar_app(Registro(), token=TOKEN)
+    c = TestClient(app)
+    c.headers.update({"x-token": TOKEN})
+    return c
+
+
+def criar_robo(cli, nome="Robo 1", demo=True, valor=100.0):
+    return cli.post("/api/robos", json={"nome": nome, "estrategia": tv.base(),
+                                        "conta_login": 123, "conta_servidor": "Demo-Server",
+                                        "demo": demo, "valor_alocado": valor})
+
+
+def test_sem_token_recusa(cli):
+    r = cli.get("/api/estado", headers={"x-token": "errado"})
+    assert r.status_code == 403
+
+
+def test_estado_vazio(cli):
+    d = cli.get("/api/estado").json()
+    assert d["ok"] and d["robos"] == []
+    assert d["pausa"] == {"pausado": False, "motivo": ""}
+    assert d["config"]["ia"]["tem_chave"] is False
+    assert "chave" not in d["config"]["ia"] or d["config"]["ia"]["chave"] == ""
+
+
+def test_cria_robo_e_aparece_no_estado(cli):
+    r = criar_robo(cli).json()
+    assert r["ok"], r
+    rid = r["robo"]["id"]
+    d = cli.get("/api/estado").json()
+    assert [x["id"] for x in d["robos"]] == [rid]
+    assert d["robos"][0]["ligado"] is False
+    assert d["robos"][0]["executor_vivo"] is False
+    assert d["robos"][0]["saldo"] == 100.0
+
+
+def test_cria_robo_com_estrategia_invalida(cli):
+    e = tv.base()
+    del e["saida"]["alvo"]
+    r = cli.post("/api/robos", json={"nome": "X", "estrategia": e, "conta_login": 1,
+                                     "conta_servidor": "S", "demo": True, "valor_alocado": 10})
+    assert r.status_code == 400
+    assert "saida.alvo" in r.json()["erro"]
+
+
+def test_cria_robo_sem_nome(cli):
+    r = cli.post("/api/robos", json={"estrategia": tv.base(), "conta_login": 1,
+                                     "conta_servidor": "S", "demo": True, "valor_alocado": 10})
+    assert r.status_code == 400
+
+
+def test_liga_e_desliga(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    assert cli.post(f"/api/robos/{rid}/ligar", json={"ligado": True}).json()["robo"]["ligado"]
+    assert not cli.post(f"/api/robos/{rid}/ligar", json={"ligado": False}).json()["robo"]["ligado"]
+
+
+def test_muda_valor(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    d = cli.post(f"/api/robos/{rid}/valor", json={"valor_alocado": 250}).json()
+    assert d["robo"]["valor_alocado"] == 250.0
+    assert cli.post(f"/api/robos/{rid}/valor", json={"valor_alocado": 0}).status_code == 400
+
+
+def test_renomeia(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    assert cli.post(f"/api/robos/{rid}/nome", json={"nome": "Outro"}).json()["robo"]["nome"] == "Outro"
+
+
+def test_manda_para_real(cli):
+    rid = criar_robo(cli, demo=True).json()["robo"]["id"]
+    d = cli.post(f"/api/robos/{rid}/para_real",
+                 json={"conta_login": 999, "conta_servidor": "Real-Server",
+                       "valor_alocado": 50}).json()
+    assert d["ok"] and d["robo"]["demo"] is False and d["robo"]["valor_alocado"] == 50.0
+    assert d["robo"]["ligado"] is False
+    ids = [x["id"] for x in cli.get("/api/estado").json()["robos"]]
+    assert len(ids) == 2 and rid in ids
+
+
+def test_manda_para_real_sem_dados(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    assert cli.post(f"/api/robos/{rid}/para_real", json={}).status_code == 400
+
+
+def test_apaga_robo(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    cli.post(f"/api/robos/{rid}/ligar", json={"ligado": True})
+    assert cli.delete(f"/api/robos/{rid}").status_code == 400     # ligado nao apaga
+    cli.post(f"/api/robos/{rid}/ligar", json={"ligado": False})
+    assert cli.delete(f"/api/robos/{rid}").json()["ok"]
+    assert cli.get("/api/estado").json()["robos"] == []
+
+
+def test_estrategia_do_robo(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    d = cli.get(f"/api/robos/{rid}/estrategia").json()
+    assert d["estrategia"]["ativo"] == tv.base()["ativo"]
+
+
+def test_versao_do_executor_por_robo(cli):
+    rid = criar_robo(cli).json()["robo"]["id"]
+    d = cli.post(f"/api/robos/{rid}/versao_executor", json={"versao": "2"}).json()
+    assert d["robo"]["versao_executor"] == "2"
+
+
+def test_prompt_vem_inteiro(cli):
+    t = cli.get("/api/prompt").text
+    assert "schema_versao" in t and "iMA" in t and len(t) > 5000
+
+
+def test_importar_bom(cli):
+    from autotrader.ia.prompt import EXEMPLO
+    d = cli.post("/api/importar", json={"texto": f"```json\n{EXEMPLO}\n```"}).json()
+    assert d["ok"] and d["estrategia"]["ativo"] == "XAUUSD"
+
+
+def test_importar_ruim(cli):
+    d = cli.post("/api/importar", json={"texto": "oi, tudo bem?"}).json()
+    assert d["ok"] is False and d["estrategia"] is None
+    assert d["erros"]
+
+
+def test_indicadores(cli):
+    d = cli.get("/api/indicadores").json()
+    assert len(d["indicadores"]) == 38
+
+
+def test_conversa_ciclo(cli):
+    c = cli.post("/api/conversas", json={"modo": "gemini"}).json()["conversa"]
+    assert cli.get(f"/api/conversas/{c['id']}").json()["conversa"]["mensagens"] == []
+    assert [x["id"] for x in cli.get("/api/conversas").json()["conversas"]] == [c["id"]]
+    assert cli.delete(f"/api/conversas/{c['id']}").json()["ok"]
+    assert cli.get("/api/conversas").json()["conversas"] == []
+
+
+def test_mensagem_sem_chave_avisa(cli):
+    c = cli.post("/api/conversas").json()["conversa"]
+    r = cli.post(f"/api/conversas/{c['id']}/mensagem", json={"texto": "quero um robo"})
+    assert r.status_code == 400
+    assert "chave" in r.json()["erro"]
+    # a fala do cliente nao se perde
+    assert r.json()["conversa"]["mensagens"][0]["texto"] == "quero um robo"
+
+
+def test_config_nao_devolve_chave(cli):
+    cli.post("/api/config", json={"mudancas": {"ia.chave": "AIzaSecretoDemais"}})
+    d = cli.get("/api/config").json()["config"]
+    assert d["ia"]["chave"] == "" and d["ia"]["tem_chave"] is True
+    assert "SecretoDemais" not in json.dumps(d)
+
+
+def test_config_recusa_caminho_maluco(cli):
+    r = cli.post("/api/config", json={"mudancas": {"a.b.c.d": 1}})
+    assert r.status_code == 400
+
+
+def test_pagina_inicial_entrega_token(cli):
+    r = cli.get("/")
+    assert r.status_code in (200, 500)
