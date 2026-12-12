@@ -43,6 +43,7 @@ class Conta:
     livre: float | None = None
     corretora: str = ""
     origem: str = "status"     # 'mt5' (terminal aberto agora) ou 'status' (visto pelos executores)
+    algo_trading: bool | None = None   # o botao Algo Trading do terminal; None quando nao se sabe
 
     @property
     def chave(self) -> str:
@@ -102,11 +103,16 @@ def conta_do_terminal(caminho_terminal: str | None = None) -> Conta:
         info = mt5.account_info()
         if info is None:
             raise SemMT5(f"o terminal esta aberto mas sem conta logada: {mt5.last_error()}")
+        # trade_allowed do terminal e o estado do botao Algo Trading. E por aqui que o painel
+        # sabe dizer se as entradas estao liberadas mesmo sem nenhum robo rodando ainda.
+        term = mt5.terminal_info()
+        algo = bool(term.trade_allowed) if term is not None else None
         return Conta(
             login=int(info.login), servidor=str(info.server), moeda=str(info.currency),
             demo=(info.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO),
             nome=str(info.name), saldo=float(info.balance), patrimonio=float(info.equity),
             livre=float(info.margin_free), corretora=str(info.company), origem="mt5",
+            algo_trading=algo,
         )
     finally:
         mt5.shutdown()

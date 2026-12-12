@@ -49,6 +49,64 @@ def _erro(ex: Exception, codigo: int = 400) -> JSONResponse:
     return JSONResponse({"ok": False, "erro": str(ex)}, status_code=codigo)
 
 
+def _diagnostico(lista_contas, erro_contas: str, algo_dos_robos: list) -> dict:
+    """Semaforo permanente do topo do painel: o cliente ve se esta tudo de pe sem ter
+    que criar robo nem ir conferir no MetaTrader.
+
+    Cada item vira uma luz: 'ok' verde, 'atencao' amarelo, 'parado' vermelho, 'nao_sei' cinza.
+    """
+    from ..caminhos import instalacoes_mt5
+
+    try:
+        instalado = bool(instalacoes_mt5())
+    except Exception:
+        instalado = False
+
+    do_terminal = next((c for c in lista_contas if c.origem == "mt5"), None)
+    aberto = mod_contas.terminal_aberto()
+
+    if do_terminal is not None:
+        algo = do_terminal.algo_trading
+    elif algo_dos_robos:
+        algo = False if any(a is False for a in algo_dos_robos) else True
+    else:
+        algo = None
+
+    if not instalado:
+        mt5_luz, mt5_txt = "parado", "MetaTrader 5 nao encontrado nesta maquina"
+    elif do_terminal is not None:
+        mt5_luz, mt5_txt = "ok", f"MetaTrader 5 conectado: {do_terminal.corretora or do_terminal.servidor}"
+    elif aberto:
+        mt5_luz, mt5_txt = "atencao", (erro_contas or "MetaTrader 5 aberto, mas sem conta logada")
+    else:
+        mt5_luz, mt5_txt = "atencao", "MetaTrader 5 instalado, mas fechado. Abra o terminal."
+
+    if do_terminal is None:
+        conta_luz, conta_txt = ("nao_sei", "Nenhuma conta lida ainda")
+    else:
+        conta_luz = "ok"
+        conta_txt = (f"Conta {do_terminal.login} ({do_terminal.tipo}) "
+                     f"{do_terminal.moeda} {do_terminal.saldo:,.2f}".replace(",", "@")
+                     .replace(".", ",").replace("@", "."))
+
+    if algo is True:
+        algo_luz, algo_txt = "ok", "Algo Trading ligado: os robos podem abrir operacao"
+    elif algo is False:
+        algo_luz, algo_txt = "parado", ("Algo Trading DESLIGADO no MetaTrader. Nenhum robo opera "
+                                        "assim. Ligue no botao da barra do MT5 ou aperte Ctrl+E.")
+    else:
+        algo_luz, algo_txt = "nao_sei", "Algo Trading: sem leitura (abra o MetaTrader e logue)"
+
+    return {
+        "itens": [
+            {"chave": "mt5", "rotulo": "MetaTrader 5", "luz": mt5_luz, "texto": mt5_txt},
+            {"chave": "conta", "rotulo": "Conta", "luz": conta_luz, "texto": conta_txt},
+            {"chave": "algo", "rotulo": "Algo Trading", "luz": algo_luz, "texto": algo_txt},
+        ],
+        "tudo_ok": mt5_luz == "ok" and conta_luz == "ok" and algo_luz == "ok",
+    }
+
+
 def _estado_robo(r, status: dict | None) -> dict:
     d = r.como_dict()
     d["status"] = status
@@ -127,6 +185,7 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
             erro_contas = ""
         pausado, motivo = ponte.entradas_pausadas()
         algo = [s.get("algo_trading_ligado") for s in status.values() if s and s.get("vivo")]
+        diag = _diagnostico(lista_contas, erro_contas, algo)
         return {
             "ok": True,
             "produto": NOME_PRODUTO,
@@ -139,6 +198,7 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
             "robos": [_estado_robo(r, status.get(r.id)) for r in robos],
             "pausa": {"pausado": pausado, "motivo": motivo},
             "algo_trading_desligado_em_algum": any(a is False for a in algo),
+            "diagnostico": diag,
             "config": config.sem_chave_para_mostrar(),
         }
 

@@ -79,6 +79,7 @@
       ? `${robos.length} (o escritorio mostra ${baias})`
       : `${robos.length}`;
     pintarLista(robos, c);
+    pintarSemaforo();
     pintarAvisos();
     Escritorio.desenhar(robos, E.destaque, c ? c.moeda : "");
   }
@@ -108,6 +109,23 @@
           <span>${r.posicoes || 0} posicao(oes)</span>
         </div>
       </div>`;
+    }).join("");
+  }
+
+  // Semaforo permanente: sempre visivel, mesmo com zero robos. E o que responde
+  // "esta funcionando?" sem o cliente ter que ir conferir no MetaTrader.
+  function pintarSemaforo() {
+    const d = E.estado.diagnostico;
+    const alvo = document.getElementById("semaforo");
+    if (!alvo) return;
+    if (!d || !d.itens) { alvo.innerHTML = ""; return; }
+    alvo.className = "semaforo" + (d.tudo_ok ? " tudo-ok" : "");
+    alvo.innerHTML = d.itens.map(function (i) {
+      return `<div class="luz-item luz-${i.luz}" title="${Telas.esc(i.texto)}">
+          <span class="bolinha"></span>
+          <span class="luz-rotulo">${Telas.esc(i.rotulo)}</span>
+          <span class="luz-texto">${Telas.esc(i.texto)}</span>
+        </div>`;
     }).join("");
   }
 
