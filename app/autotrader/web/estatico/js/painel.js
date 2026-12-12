@@ -123,6 +123,15 @@
         texto: "O Algo Trading esta desligado no MetaTrader 5. Enquanto estiver assim, nenhum robo opera. Ligue no botao Algo Trading da barra do MetaTrader, nas contas demo e real.",
       });
     }
+    const att = s.atualizacao || {};
+    if (att.nova) {
+      avisos.push({
+        texto: att.baixada
+          ? `Versao ${att.nova.versao} baixada e pronta. Instale quando quiser: durante a instalacao nenhuma operacao nova e aberta.`
+          : `Versao ${att.nova.versao} disponivel. Baixar nao para nada: seus robos seguem operando.`,
+        botao: att.baixada ? "Instalar" : "Ver",
+      });
+    }
     if (s.erro_contas) {
       avisos.push({ texto: "Nao consegui ler a conta aberta no MetaTrader 5: " + s.erro_contas });
     }
@@ -134,7 +143,9 @@
       });
     }
     el("avisos").innerHTML = avisos.map(a =>
-      `<div class="aviso ${a.grave ? "grave" : ""}">${Telas.esc(a.texto)}</div>`).join("");
+      `<div class="aviso ${a.grave ? "grave" : ""}">${Telas.esc(a.texto)}
+        ${a.botao ? `<button class="bt bt-pequeno" data-acao="atualizacao">${Telas.esc(a.botao)}</button>` : ""}
+      </div>`).join("");
   }
 
   // ------------------------------------------------------------- dados
@@ -446,6 +457,68 @@
         toast("salvo");
         Telas.fechar();
       } catch (e) { toast(e.message, true); }
+    },
+
+    passos: async function (_v, id) {
+      try {
+        const d = await API.passos(id);
+        Telas.passos(robo(id), d.passos);
+      } catch (e) { toast(e.message, true); }
+    },
+
+    "copiar-id": async function (_v, id) {
+      await copiar(id);
+      toast("Id copiado: " + id);
+    },
+
+    "instalar-mt5": async function () {
+      const alvo = el("resultado-passos");
+      if (alvo) alvo.innerHTML = `<p class="pensando">copiando o executor...</p>`;
+      try {
+        const d = await API.instalarMT5();
+        const linhas = (d.resultados || []).map(r => r.erro
+          ? `<li>${Telas.esc(r.erro)}</li>`
+          : `<li>${Telas.esc(r.pasta)}: ${r.copiados.length ? Telas.esc(r.copiados.join(", ")) : "ja estava instalado"}</li>`);
+        if (alvo) {
+          alvo.innerHTML = linhas.length
+            ? `<div class="${d.ok ? "ok-caixa" : "erro-caixa"}"><ul>${linhas.join("")}</ul></div>`
+            : Telas.erroCaixa("nenhuma instalacao do MetaTrader 5 foi encontrada nesta maquina.");
+        }
+      } catch (e) {
+        if (alvo) alvo.innerHTML = Telas.erroCaixa(e.message);
+      }
+    },
+
+    atualizacao: async function () {
+      Telas.atualizacao({ versao_atual: (E.estado || {}).versao || "", nova: null, baixada: false,
+                          erro: "" });
+      try {
+        const d = await API.procurarAtualizacao();
+        Telas.atualizacao(d);
+      } catch (e) {
+        Telas.atualizacao({ versao_atual: (E.estado || {}).versao || "", nova: null,
+                            baixada: false, erro: e.message });
+      }
+    },
+
+    "baixar-atualizacao": async function () {
+      const alvo = el("resultado-atualizacao");
+      alvo.innerHTML = `<p class="pensando">baixando... pode deixar aberto, nada para por causa disso.</p>`;
+      try {
+        const d = await API.baixarAtualizacao();
+        Telas.atualizacao(d);
+        toast("baixado. Instale quando quiser.");
+      } catch (e) { alvo.innerHTML = Telas.erroCaixa(e.message); }
+    },
+
+    "instalar-atualizacao": async function () {
+      if (!confirm("Durante a instalacao nenhuma operacao nova sera aberta. As operacoes abertas continuam. Instalar agora?")) return;
+      const alvo = el("resultado-atualizacao");
+      alvo.innerHTML = `<p class="pensando">instalando...</p>`;
+      try {
+        await API.instalarAtualizacao();
+        alvo.innerHTML = `<div class="ok-caixa">O instalador abriu. Quando terminar, abra o AutoTrader de novo.</div>`;
+      } catch (e) { alvo.innerHTML = Telas.erroCaixa(e.message); }
     },
 
     "fechar-modal": function () { Telas.fechar(); E.destaque = null; pintar(); },

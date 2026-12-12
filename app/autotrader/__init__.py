@@ -5,5 +5,7 @@ estrategias, conversa com a IA, escreve os arquivos que os executores leem e le 
 escrevem. Nenhuma ordem sai daqui.
 """
 
-__version__ = "0.1.0"
 NOME_PRODUTO = "AutoTrader"  # nome comercial ainda nao decidido pelo Julio; trocar antes de vender
+
+__version__ = VERSAO = "1.0.0"
+URL_VERSOES = "https://juliocontato07-code.github.io/autotrader-versoes/versao.json"

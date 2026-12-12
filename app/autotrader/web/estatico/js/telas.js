@@ -50,7 +50,9 @@
 
       ${robo.morto ? erroCaixa("Este robo se desligou sozinho: " + (robo.bloqueio || "limite atingido") + ". Para voltar a operar, ligue de novo.") : ""}
       ${!vivo ? `<div class="erro-caixa">O executor deste robo nao esta rodando no MetaTrader 5.
-        ${esc(robo.bloqueio || "")}</div>` : ""}
+        ${esc(robo.bloqueio || "")}
+        <div class="acoes"><button class="bt bt-pequeno" data-acao="passos" data-id="${robo.id}">
+          Ver como por este robo para rodar</button></div></div>` : ""}
 
       <div class="grade2">
         <div>
@@ -75,6 +77,7 @@
         <button class="bt" data-acao="mudar-valor" data-id="${robo.id}">Mudar valor</button>
         <button class="bt" data-acao="renomear" data-id="${robo.id}">Renomear</button>
         <button class="bt" data-acao="ver-estrategia" data-id="${robo.id}">Ver estrategia</button>
+        <button class="bt" data-acao="passos" data-id="${robo.id}">Como por para rodar</button>
         ${robo.demo && reais.length ? `<button class="bt" data-acao="para-real" data-id="${robo.id}">Enviar para conta real</button>` : ""}
         <button class="bt bt-perigo espaco" data-acao="apagar" data-id="${robo.id}">Apagar</button>
       </div>
@@ -307,6 +310,48 @@ Por exemplo: "comprar ouro quando a media de 9 cruzar a de 21 para cima, no graf
     `);
   }
 
+  function passos(robo, lista) {
+    abrir(`
+      <h3>Por ${esc(robo.nome)} para rodar</h3>
+      <p class="sub">O executor roda dentro do MetaTrader 5. Faz uma vez por robo; depois ele volta
+        sozinho toda vez que o MetaTrader abrir, desde que o grafico continue salvo no perfil.</p>
+      <ol class="passos">${lista.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="acoes">
+        <button class="bt bt-principal" data-acao="copiar-id" data-id="${robo.id}">Copiar o Id do robo</button>
+        <button class="bt" data-acao="instalar-mt5">Instalar o executor nos meus MetaTrader</button>
+        <button class="bt" data-acao="fechar-modal">Fechar</button>
+      </div>
+      <div id="resultado-passos"></div>
+    `);
+  }
+
+  function atualizacao(estado) {
+    const nova = estado.nova;
+    abrir(`
+      <h3>Atualizacao</h3>
+      <p class="sub">Voce esta na versao ${esc(estado.versao_atual)}.</p>
+      ${estado.erro ? erroCaixa(estado.erro) : ""}
+      ${!nova ? `<div class="ok-caixa">Nenhuma versao nova por enquanto.</div>` : `
+        <div class="ok-caixa">Versao ${esc(nova.versao)} disponivel.</div>
+        ${nova.notas ? `<p class="sub">${esc(nova.notas)}</p>` : ""}
+        <ol class="passos">
+          <li><b>Baixar</b>: nada para. Seus robos seguem operando enquanto o arquivo desce.</li>
+          <li><b>Instalar</b>: durante a instalacao nenhuma operacao NOVA e aberta. As que estao
+              abertas continuam, com stop e alvo no servidor da corretora.</li>
+        </ol>
+        <p class="passos">Atualizacao nenhuma muda o robo de ninguem: cada robo continua na versao
+          do executor com que nasceu, ate voce pedir a troca no proprio robo.</p>
+        <div class="acoes">
+          ${estado.baixada
+            ? `<button class="bt bt-principal" data-acao="instalar-atualizacao">Instalar agora</button>
+               <button class="bt" data-acao="fechar-modal">Instalar depois</button>`
+            : `<button class="bt bt-principal" data-acao="baixar-atualizacao">Baixar agora</button>
+               <button class="bt" data-acao="fechar-modal">Agora nao</button>`}
+        </div>`}
+      <div id="resultado-atualizacao"></div>
+    `);
+  }
+
   function verEstrategia(robo, estrategia) {
     abrir(`
       <h3>Estrategia de ${esc(robo.nome)}</h3>
@@ -322,5 +367,6 @@ Por exemplo: "comprar ouro quando a media de 9 cruzar a de 21 para cima, no graf
     erroCaixa: erroCaixa, ficha: ficha, ligarRobo: ligarRobo, pedirNome: pedirNome,
     paraReal: paraReal, portas: portas, outraIA: outraIA, chat: chat,
     conversas: conversas, config: config, verEstrategia: verEstrategia,
+    passos: passos, atualizacao: atualizacao,
   };
 })();

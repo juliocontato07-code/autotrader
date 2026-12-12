@@ -15,11 +15,12 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import NOME_PRODUTO, config
+from .. import NOME_PRODUTO, URL_VERSOES, VERSAO, atualizacao, config
 from ..ia import conversas as cv
 from ..ia import gemini, importar, prompt_completo
 from ..ia.conversas import ErroConversa
 from ..mt5 import contas as mod_contas
+from ..mt5 import instalar as mod_instalar
 from ..mt5 import ponte
 from ..robos.registro import (MAX_ROBOS_POR_ESCRITORIO, ErroRegistro, Registro,
                               VERSAO_EXECUTOR_ATUAL)
@@ -66,6 +67,7 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
     tok = token or TOKEN
     app = FastAPI(title=f"{NOME_PRODUTO} - painel", docs_url=None, redoc_url=None,
                   openapi_url=None)
+    estado_att = atualizacao.Estado(versao_atual=VERSAO)
 
     @app.middleware("http")
     async def so_local(request: Request, chamar):
@@ -110,7 +112,9 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
         return {
             "ok": True,
             "produto": NOME_PRODUTO,
+            "versao": VERSAO,
             "versao_executor": VERSAO_EXECUTOR_ATUAL,
+            "atualizacao": estado_att.como_dict(),
             "max_robos_escritorio": MAX_ROBOS_POR_ESCRITORIO,
             "contas": [c.como_dict() for c in lista_contas],
             "erro_contas": erro_contas,
@@ -332,5 +336,74 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
             return {"ok": True, "modelos": gemini.listar_modelos(chave)}
         except gemini.ErroIA as ex:
             return _erro(ex)
+
+    # ---------------- instalacao nos MetaTrader ----------------
+
+    @app.get("/api/mt5/instalacoes")
+    def mt5_instalacoes():
+        from ..caminhos import instalacoes_mt5
+        return {"ok": True,
+                "versoes_executor": mod_instalar.versoes_disponiveis(),
+                "instalacoes": [{"id": i.id, "pasta": str(i.pasta_dados),
+                                 "experts": str(i.pasta_experts), "origem": i.origem}
+                                for i in instalacoes_mt5()]}
+
+    @app.post("/api/mt5/instalar")
+    def mt5_instalar():
+        res = mod_instalar.instalar_em_todos()
+        return {"ok": all(r.ok for r in res) and bool(res),
+                "resultados": [r.como_dict() for r in res]}
+
+    @app.get("/api/robos/{robo_id}/passos")
+    def passos(robo_id: str):
+        try:
+            r = reg.pegar(robo_id)
+        except ErroRegistro as ex:
+            return _erro(ex, 404)
+        return {"ok": True, "passos": mod_instalar.passos_para_ligar(r)}
+
+    # ---------------- atualizacao, em dois passos ----------------
+
+    @app.post("/api/atualizacao/procurar")
+    def att_procurar():
+        estado_att.erro = ""
+        try:
+            estado_att.nova = atualizacao.procurar(URL_VERSOES, VERSAO)
+        except atualizacao.ErroAtualizacao as ex:
+            estado_att.erro = str(ex)
+            estado_att.nova = None
+        estado_att.baixada = bool(estado_att.nova and atualizacao.ja_baixada(estado_att.nova))
+        return {"ok": not estado_att.erro, **estado_att.como_dict()}
+
+    @app.post("/api/atualizacao/baixar")
+    def att_baixar():
+        """PASSO 1: so baixa. Nada e pausado; os robos seguem operando."""
+        if not estado_att.nova:
+            return _erro(atualizacao.ErroAtualizacao("nao tem versao nova para baixar."))
+        try:
+            atualizacao.baixar(estado_att.nova)
+        except atualizacao.ErroAtualizacao as ex:
+            estado_att.erro = str(ex)
+            return _erro(ex)
+        estado_att.baixada = True
+        estado_att.erro = ""
+        return {"ok": True, **estado_att.como_dict()}
+
+    @app.post("/api/atualizacao/instalar")
+    def att_instalar():
+        """PASSO 2: aqui comeca a pausa, e so de entrada nova. Posicao aberta continua."""
+        if not estado_att.nova or not estado_att.baixada:
+            return _erro(atualizacao.ErroAtualizacao("baixe a nova versao primeiro."))
+        try:
+            atualizacao.instalar(estado_att.nova)
+        except atualizacao.ErroAtualizacao as ex:
+            estado_att.erro = str(ex)
+            return _erro(ex)
+        return {"ok": True, "instalando": True, **estado_att.como_dict()}
+
+    @app.post("/api/atualizacao/cancelar_pausa")
+    def att_cancelar():
+        atualizacao.cancelar_pausa()
+        return {"ok": True}
 
     return app

@@ -59,5 +59,11 @@
     gravarConfig: (mudancas) => pedir("/api/config", { metodo: "POST", corpo: { mudancas: mudancas } }),
     salvarChave: (chave) => pedir("/api/ia/chave", { metodo: "POST", corpo: { chave: chave } }),
     modelos: () => pedir("/api/ia/modelos"),
+    passos: (id) => pedir(`/api/robos/${id}/passos`),
+    instalacoes: () => pedir("/api/mt5/instalacoes"),
+    instalarMT5: () => pedir("/api/mt5/instalar", { metodo: "POST" }),
+    procurarAtualizacao: () => pedir("/api/atualizacao/procurar", { metodo: "POST" }),
+    baixarAtualizacao: () => pedir("/api/atualizacao/baixar", { metodo: "POST" }),
+    instalarAtualizacao: () => pedir("/api/atualizacao/instalar", { metodo: "POST" }),
   };
 })();
