@@ -8,13 +8,27 @@ Duas fontes, porque uma so nao basta:
    que o painel mostra demo e real ao mesmo tempo, com varias contas de cada.
 
 A fonte 1 so existe no Windows com o terminal aberto. Fora disso, o painel vive da fonte 2.
+
+Duas regras que valem a pena nao esquecer:
+
+- O painel NUNCA abre o MetaTrader sozinho. A biblioteca do MT5 abre o terminal quando a gente
+  chama initialize() e ele nao esta rodando. Isso assusta o cliente, e nao resolve nada: com o MT5
+  fechado nenhum robo esta operando mesmo. Entao a gente olha antes se ja existe terminal aberto.
+- A tela pergunta o estado a cada 3 segundos. Fazer o aperto de mao com o terminal a cada 3
+  segundos e caro e da erro a toa, entao a resposta fica guardada por alguns segundos.
 """
 from __future__ import annotations
 
 import platform
+import subprocess
+import time
 from dataclasses import asdict, dataclass
 
 from . import ponte
+
+CACHE_SEGUNDOS = 10
+PROCESSOS_MT5 = ("terminal64.exe", "terminal.exe")
+_cache: dict = {"em": 0.0, "conta": None}
 
 
 @dataclass
@@ -59,9 +73,27 @@ def _mt5():
     return mt5
 
 
+def terminal_aberto() -> bool:
+    """Ja existe um MetaTrader 5 rodando? Se nao, a gente nem encosta na biblioteca dele."""
+    if platform.system() != "Windows":
+        return False
+    for nome in PROCESSOS_MT5:
+        try:
+            r = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {nome}", "/NH"],
+                               capture_output=True, text=True, timeout=10,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError):
+            return True          # na duvida, deixa tentar: o pior caso e um erro tratado
+        if nome.lower() in (r.stdout or "").lower():
+            return True
+    return False
+
+
 def conta_do_terminal(caminho_terminal: str | None = None) -> Conta:
     """Conta do terminal MT5 aberto agora. Levanta SemMT5 fora do Windows."""
     mt5 = _mt5()
+    if not caminho_terminal and not terminal_aberto():
+        raise SemMT5("o MetaTrader 5 nao esta aberto. Abra o terminal e faca login na conta.")
     kw = {"path": caminho_terminal} if caminho_terminal else {}
     if not mt5.initialize(**kw):
         raise SemMT5(f"o MetaTrader 5 nao respondeu: {mt5.last_error()}. "
@@ -94,14 +126,30 @@ def contas_vistas_pelos_executores(robo_ids: list[str]) -> list[Conta]:
     return list(vistas.values())
 
 
+def conta_do_terminal_guardada() -> Conta | None:
+    """A mesma coisa, mas sem repetir o aperto de mao a cada vez que a tela pergunta."""
+    agora = time.monotonic()
+    if agora - _cache["em"] < CACHE_SEGUNDOS:
+        return _cache["conta"]
+    try:
+        conta = conta_do_terminal()
+    except SemMT5:
+        conta = None
+    _cache["em"], _cache["conta"] = agora, conta
+    return conta
+
+
+def esquecer_cache() -> None:
+    """Chamado depois de algo que muda a conta, para a proxima leitura ir no terminal."""
+    _cache["em"], _cache["conta"] = 0.0, None
+
+
 def listar(robo_ids: list[str] | None = None) -> list[Conta]:
     """Junta as duas fontes. A do terminal aberto tem prioridade, porque traz saldo."""
     achadas: dict[str, Conta] = {}
     for c in contas_vistas_pelos_executores(robo_ids or []):
         achadas[c.chave] = c
-    try:
-        c = conta_do_terminal()
+    c = conta_do_terminal_guardada()
+    if c is not None:
         achadas[c.chave] = c
-    except SemMT5:
-        pass
     return sorted(achadas.values(), key=lambda c: (c.demo is False, c.servidor, c.login))

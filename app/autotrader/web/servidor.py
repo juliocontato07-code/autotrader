@@ -127,6 +127,7 @@ def criar_app(registro: Registro | None = None, token: str | None = None) -> Fas
 
     @app.get("/api/contas")
     def listar_contas():
+        mod_contas.esquecer_cache()      # pedido direto: vale ir no terminal de novo
         reg.carregar()
         try:
             return {"ok": True, "contas": [c.como_dict()
