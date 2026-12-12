@@ -110,3 +110,25 @@ def test_esconder_a_chave_nao_apaga_a_chave_gravada(casa):
 def test_chave_com_espaco_colado_por_engano(casa):
     config.mudar("ia.chave", "  AIzaSyABC  ")
     assert config.chave_ia() == "AIzaSyABC"
+
+
+# ------------------------------------- o atalho dos testes vale no Windows tambem
+
+def test_atalho_vale_no_windows(tmp_path, monkeypatch):
+    # sem isto, rodar os testes num Windows mexe na pasta comum de verdade do MT5
+    monkeypatch.setattr(caminhos.platform, "system", lambda: "Windows")
+    monkeypatch.setenv("APPDATA", r"C:\Users\fulano\AppData\Roaming")
+    monkeypatch.setenv("AUTOTRADER_APPDATA", str(tmp_path / "falso"))
+    monkeypatch.delenv("AUTOTRADER_DADOS", raising=False)
+    assert caminhos.pasta_dados() == tmp_path / "falso" / "AutoTrader"
+    assert str(tmp_path) in str(caminhos.pasta_troca())
+    assert "fulano" not in str(caminhos.pasta_troca())
+
+
+def test_sem_o_atalho_o_windows_usa_o_appdata_de_verdade(tmp_path, monkeypatch):
+    monkeypatch.setattr(caminhos.platform, "system", lambda: "Windows")
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.delenv("AUTOTRADER_APPDATA", raising=False)
+    monkeypatch.delenv("AUTOTRADER_DADOS", raising=False)
+    assert caminhos.pasta_dados() == tmp_path / "Roaming" / "AutoTrader"
+    assert caminhos.raiz_metaquotes() == tmp_path / "Roaming" / "MetaQuotes" / "Terminal"

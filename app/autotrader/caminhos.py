@@ -24,13 +24,20 @@ HEX32 = re.compile(r"^[0-9A-F]{32}$", re.IGNORECASE)
 
 
 def _appdata() -> Path:
+    # AUTOTRADER_APPDATA vale em qualquer sistema, Windows inclusive. E o que deixa a bateria de
+    # testes rodar numa maquina Windows sem encostar na pasta real: sem isso, pasta_comum() cai na
+    # pasta comum de verdade do MT5, e um teste poderia mexer no arquivo de um robo que esta
+    # operando. Cliente nenhum tem essa variavel.
+    forcado = os.environ.get("AUTOTRADER_APPDATA")
+    if forcado:
+        return Path(forcado)
     if platform.system() == "Windows":
         base = os.environ.get("APPDATA")
         if base:
             return Path(base)
         return Path.home() / "AppData" / "Roaming"
     # Fora do Windows (desenvolvimento e teste): tudo debaixo de uma raiz falsa.
-    return Path(os.environ.get("AUTOTRADER_APPDATA", Path.home() / ".autotrader_appdata"))
+    return Path.home() / ".autotrader_appdata"
 
 
 def pasta_dados() -> Path:

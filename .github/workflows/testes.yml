@@ -7,7 +7,13 @@ on:
 
 jobs:
   python:
-    runs-on: ubuntu-latest
+    # O produto roda em Windows, entao a bateria tem que passar nos dois. Ja apareceu
+    # diferenca de verdade: caminho de pasta se resolve de um jeito la e de outro aqui.
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.maquina }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,9 +22,21 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements-dev.txt
       - name: Conferir que o catalogo gerado esta em dia
+        if: matrix.maquina == 'ubuntu-latest'
         run: |
           python ferramentas/gerar_catalogo.py
           git diff --exit-code -- app/autotrader/schema/indicadores.json \
             || { echo "::error::indicadores.json esta diferente do gerador. Rode ferramentas/gerar_catalogo.py e commite."; exit 1; }
       - name: Testes
         run: python -m pytest -q
+      - name: Conferir que nada escreveu na pasta real do cliente
+        if: matrix.maquina == 'windows-latest'
+        shell: pwsh
+        run: |
+          $maus = @("$env:APPDATA\AutoTrader", "$env:APPDATA\MetaQuotes\Terminal\Common\Files\AutoTrader")
+          $achou = $false
+          foreach ($p in $maus) {
+            if (Test-Path $p) { Write-Host "::error::a bateria escreveu em $p"; $achou = $true }
+          }
+          if ($achou) { exit 1 }
+          Write-Host "nenhum teste encostou na pasta real"
