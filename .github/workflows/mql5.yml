@@ -56,10 +56,26 @@ jobs:
         run: |
           $raiz = Join-Path $env:RUNNER_TEMP "dados"
           New-Item -ItemType Directory -Force -Path "$raiz\MQL5\Include","$raiz\MQL5\Experts" | Out-Null
+
+          # A biblioteca padrao (Trade\Trade.mqh, Object.mqh, ...) vem com o terminal, nao com o
+          # nosso repositorio. Sem ela o #include <Trade\Trade.mqh> do Executor nao compila.
+          $padrao = (Get-ChildItem -Path "C:\Program Files","C:\Program Files (x86)","$env:APPDATA\MetaQuotes\Terminal" `
+                      -Filter "Trade.mqh" -Recurse -ErrorAction SilentlyContinue |
+                     Where-Object { $_.FullName -like "*\Include\Trade\Trade.mqh" } |
+                     Select-Object -First 1)
+          if (-not $padrao) {
+            Write-Host "::error::biblioteca padrao MQL5 (Include\Trade\Trade.mqh) nao encontrada."
+            exit 1
+          }
+          $incPadrao = Split-Path (Split-Path $padrao.FullName -Parent) -Parent
+          Write-Host "Biblioteca padrao: $incPadrao"
+          Copy-Item -Recurse -Force "$incPadrao\*" "$raiz\MQL5\Include\"
+
+          # os nossos por cima
           Copy-Item -Recurse -Force "mql5\Include\*"  "$raiz\MQL5\Include\"
           Copy-Item -Recurse -Force "mql5\Experts\*"  "$raiz\MQL5\Experts\"
           "RAIZ_DADOS=$raiz" | Out-File -FilePath $env:GITHUB_ENV -Append
-          Get-ChildItem -Recurse "$raiz\MQL5" | Select-Object FullName
+          Get-ChildItem -Recurse "$raiz\MQL5\Include\AutoTrader","$raiz\MQL5\Experts" | Select-Object FullName
 
       - name: Compilar
         shell: pwsh
@@ -73,7 +89,7 @@ jobs:
             $log = "$($a.FullName).log"
             Write-Host "=== compilando $($a.Name) ==="
             $p = Start-Process -FilePath $exe `
-                  -ArgumentList "/compile:`"$($a.FullName)`"","/include:`"$raiz`"","/log:`"$log`"" `
+                  -ArgumentList "/compile:`"$($a.FullName)`"","/include:`"$raiz\MQL5`"","/log:`"$log`"" `
                   -Wait -PassThru -NoNewWindow
             if (Test-Path $log) {
               $texto = Get-Content -Path $log -Encoding Unicode -Raw
